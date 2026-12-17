@@ -44,6 +44,16 @@ enum AdType {
   SCRIPT
 }
 
+enum SocialPlatform {
+  INSTAGRAM
+  TIKTOK
+  X
+  FACEBOOK
+  YOUTUBE
+  LINKEDIN
+  THREADS
+}
+
 model Admin {
   id               String     @id @default(cuid())
   email            String     @unique
@@ -63,14 +73,18 @@ model Article {
   slug         String        @unique
   content      String           @db.Text
   coverImage   String?
-  youtubeUrl   String?
-  senderName   String
-  senderEmail  String
-  senderPhone  String?
-  category     ArticleCategory  @default(UMUM)
-  placement    ArticlePlacement @default(FEED)
-  status       ArticleStatus    @default(PENDING)
-  rejectNote   String?          @db.Text
+  youtubeUrl           String?
+  senderName           String
+  senderEmail          String?
+  senderPhone          String?
+  senderSocialPlatform SocialPlatform?
+  senderSocialHandle   String?
+  category             ArticleCategory  @default(UMUM)
+  placement            ArticlePlacement @default(FEED)
+  status               ArticleStatus    @default(PENDING)
+  viewCount            Int              @default(0)
+  shareCount           Int              @default(0)
+  rejectNote           String?          @db.Text
   publishedAt  DateTime?
   reviewedById String?
   reviewedBy   Admin?           @relation("ReviewedByAdmin", fields: [reviewedById], references: [id], onDelete: SetNull)

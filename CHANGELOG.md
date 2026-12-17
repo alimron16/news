@@ -5,6 +5,11 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 ## [Unreleased]
 
 ### Added
+- **Email Opsional, Sosial Media Pengirim (Icon + Direct Link), & Statistik Dilihat/Dibagikan:**
+  - Mengubah `senderEmail` menjadi opsional di `prisma/schema.prisma`, menambahkan enum `SocialPlatform` (`INSTAGRAM`, `TIKTOK`, `X`, `FACEBOOK`, `YOUTUBE`, `LINKEDIN`, `THREADS`), kolom `senderSocialPlatform`, `senderSocialHandle`, `viewCount`, dan `shareCount`.
+  - Menambahkan helper `src/lib/social.ts`, komponen ikon SVG `src/components/SocialIcon.tsx`, `AuthorSocialBadge.tsx` (link langsung ke profil sosmed), serta `ArticleShareBar.tsx` (tombol bagikan ke WhatsApp, X, Facebook, Salin Link + live counter dilihat & dibagikan).
+  - Menambahkan endpoint rate-limited `POST /api/articles/[id]/view` dan `POST /api/articles/[id]/share` (hanya menghitung artikel `PUBLISHED`).
+  - Menambahkan unit test `src/lib/__tests__/social.test.ts` (validasi normalisasi username & anti-injeksi link).
 - **Manajemen 2 Slot Iklan Kanan Hero (`HERO_AD_1` & `HERO_AD_2`) — Banner Manual & Script Iklan:**
   - Menambahkan `AdSlot`, `AdType`, dan model `AdBanner` di `prisma/schema.prisma`, permission khusus `ads:manage` (`SUPER_ADMIN`), `adRepository`, `adService` (dengan validasi magic-bytes gambar, validasi URL `http/https`, pembersihan gambar lama, dan `AuditLog`), serta `saveAdSlotAction`.
   - Menambahkan halaman admin [src/app/admin/ads/page.tsx](./src/app/admin/ads/page.tsx) & `AdminAdsManager.tsx` untuk mengelola **Slot Iklan Kanan Atas** & **Slot Iklan Kanan Bawah** (mode `Upload Banner Manual` atau `Script Iklan`).

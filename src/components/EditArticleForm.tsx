@@ -10,6 +10,7 @@ import {
   type ArticleCategoryValue,
   type ArticlePlacementValue,
 } from "@/lib/article-meta";
+import { SOCIAL_PLATFORMS, type SocialPlatformValue } from "@/lib/social";
 
 interface EditArticleFormProps {
   article: {
@@ -22,8 +23,10 @@ interface EditArticleFormProps {
     category: ArticleCategoryValue;
     placement: ArticlePlacementValue;
     senderName: string;
-    senderEmail: string;
+    senderEmail: string | null;
     senderPhone: string | null;
+    senderSocialPlatform: SocialPlatformValue | null;
+    senderSocialHandle: string | null;
     status: string;
   };
 }
@@ -204,12 +207,11 @@ export function EditArticleForm({ article }: EditArticleFormProps) {
           />
         </div>
         <div>
-          <label className="nb-label">Email Pengirim *</label>
+          <label className="nb-label">Email Pengirim (Opsional)</label>
           <input
             name="senderEmail"
             type="email"
-            required
-            defaultValue={article.senderEmail}
+            defaultValue={article.senderEmail ?? ""}
             className="nb-input"
           />
         </div>
@@ -219,6 +221,34 @@ export function EditArticleForm({ article }: EditArticleFormProps) {
             name="senderPhone"
             type="tel"
             defaultValue={article.senderPhone ?? ""}
+            className="nb-input"
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="nb-label">Sosial Media Pengirim (Opsional)</label>
+          <select
+            name="senderSocialPlatform"
+            defaultValue={article.senderSocialPlatform ?? ""}
+            className="nb-input"
+          >
+            <option value="">-- Tidak ditampilkan --</option>
+            {SOCIAL_PLATFORMS.map((sp) => (
+              <option key={sp.value} value={sp.value}>
+                {sp.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="nb-label">Username Sosmed (Opsional)</label>
+          <input
+            name="senderSocialHandle"
+            type="text"
+            defaultValue={article.senderSocialHandle ?? ""}
+            placeholder="Contoh: budisantoso"
             className="nb-input"
           />
         </div>

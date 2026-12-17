@@ -75,6 +75,8 @@ export async function POST(request: Request) {
       senderName: String(formData.get("senderName") ?? ""),
       senderEmail: String(formData.get("senderEmail") ?? ""),
       senderPhone: String(formData.get("senderPhone") ?? ""),
+      senderSocialPlatform: String(formData.get("senderSocialPlatform") ?? ""),
+      senderSocialHandle: String(formData.get("senderSocialHandle") ?? ""),
       turnstileToken,
       coverImageFile,
     });

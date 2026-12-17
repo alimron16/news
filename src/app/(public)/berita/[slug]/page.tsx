@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleShareBar } from "@/components/ArticleShareBar";
+import { AuthorSocialBadge } from "@/components/AuthorSocialBadge";
 import { getCategoryMeta } from "@/lib/article-meta";
 import { formatDateTimeId } from "@/lib/format";
 import { getYouTubeEmbedUrl } from "@/lib/security/youtube";
@@ -74,8 +76,20 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             <span className="rounded-full border-2 border-[#121212] bg-[#FFC837] px-3 py-1">
               PENULIS: {article.senderName.toUpperCase()}
             </span>
+            <AuthorSocialBadge
+              platform={article.senderSocialPlatform}
+              handle={article.senderSocialHandle}
+            />
           </div>
         </header>
+
+        <ArticleShareBar
+          articleId={article.id}
+          slug={article.slug}
+          title={article.title}
+          initialViews={article.viewCount}
+          initialShares={article.shareCount}
+        />
 
         {article.coverImage && (
           <div className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#E8E2D2] shadow-[4px_4px_0px_#121212]">

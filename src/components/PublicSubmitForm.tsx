@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { useRef, useState } from "react";
 import { ARTICLE_CATEGORIES } from "@/lib/article-meta";
+import { SOCIAL_PLATFORMS } from "@/lib/social";
 
 interface PublicSubmitFormProps {
   turnstileSiteKey: string;
@@ -201,19 +202,58 @@ export function PublicSubmitForm({ turnstileSiteKey }: PublicSubmitFormProps) {
 
           <div>
             <label htmlFor="senderEmail" className="nb-label">
-              Email Pengirim *
+              Email Pengirim (Opsional)
             </label>
             <input
               id="senderEmail"
               name="senderEmail"
               type="email"
-              required
-              placeholder="nama@email.com"
+              placeholder="nama@email.com (opsional)"
               className="nb-input"
             />
             {fieldErrors.senderEmail?.[0] && (
               <p className="font-mono-nb mt-1 text-xs font-bold text-[#c81e6a]">
                 {fieldErrors.senderEmail[0]}
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="senderSocialPlatform" className="nb-label">
+              Sosial Media (Opsional)
+            </label>
+            <select
+              id="senderSocialPlatform"
+              name="senderSocialPlatform"
+              defaultValue=""
+              className="nb-input"
+            >
+              <option value="">-- Tidak ditampilkan --</option>
+              {SOCIAL_PLATFORMS.map((sp) => (
+                <option key={sp.value} value={sp.value}>
+                  {sp.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="senderSocialHandle" className="nb-label">
+              Username Sosmed (Opsional)
+            </label>
+            <input
+              id="senderSocialHandle"
+              name="senderSocialHandle"
+              type="text"
+              maxLength={120}
+              placeholder="Contoh: budisantoso atau @budisantoso"
+              className="nb-input"
+            />
+            {fieldErrors.senderSocialHandle?.[0] && (
+              <p className="font-mono-nb mt-1 text-xs font-bold text-[#c81e6a]">
+                {fieldErrors.senderSocialHandle[0]}
               </p>
             )}
           </div>

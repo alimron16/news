@@ -24,6 +24,10 @@ export const articleRepository = {
         category: true,
         placement: true,
         senderName: true,
+        senderSocialPlatform: true,
+        senderSocialHandle: true,
+        viewCount: true,
+        shareCount: true,
         publishedAt: true,
       },
     });
@@ -45,6 +49,10 @@ export const articleRepository = {
         category: true,
         placement: true,
         senderName: true,
+        senderSocialPlatform: true,
+        senderSocialHandle: true,
+        viewCount: true,
+        shareCount: true,
         publishedAt: true,
       },
     });
@@ -65,6 +73,10 @@ export const articleRepository = {
         senderName: true,
         senderEmail: true,
         senderPhone: true,
+        senderSocialPlatform: true,
+        senderSocialHandle: true,
+        viewCount: true,
+        shareCount: true,
         status: true,
         rejectNote: true,
         publishedAt: true,
@@ -151,5 +163,27 @@ export const articleRepository = {
     return prisma.article.delete({
       where: { id },
     });
+  },
+
+  /**
+   * Public counter increment: ONLY updates PUBLISHED articles.
+   */
+  async incrementViewCount(id: string) {
+    const result = await prisma.article.updateMany({
+      where: { id, status: ArticleStatus.PUBLISHED },
+      data: { viewCount: { increment: 1 } },
+    });
+    return result.count > 0;
+  },
+
+  /**
+   * Public counter increment: ONLY updates PUBLISHED articles.
+   */
+  async incrementShareCount(id: string) {
+    const result = await prisma.article.updateMany({
+      where: { id, status: ArticleStatus.PUBLISHED },
+      data: { shareCount: { increment: 1 } },
+    });
+    return result.count > 0;
   },
 };

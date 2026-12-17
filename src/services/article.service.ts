@@ -2,6 +2,7 @@ import {
   ArticleCategory,
   ArticlePlacement,
   ArticleStatus,
+  SocialPlatform,
 } from "@prisma/client";
 import { logAudit } from "@/lib/audit";
 import { hasPermission, type AuthenticatedAdmin } from "@/lib/authorization";
@@ -53,8 +54,10 @@ export const articleService = {
     category?: string;
     youtubeUrl?: string;
     senderName: string;
-    senderEmail: string;
+    senderEmail?: string;
     senderPhone?: string;
+    senderSocialPlatform?: string;
+    senderSocialHandle?: string;
     turnstileToken?: string;
     coverImageFile?: File | null;
   }) {
@@ -79,8 +82,16 @@ export const articleService = {
         youtubeUrl: parsed.data.youtubeUrl,
         category: parsed.data.category as ArticleCategory,
         senderName: parsed.data.senderName,
-        senderEmail: parsed.data.senderEmail,
+        senderEmail: parsed.data.senderEmail ?? null,
         senderPhone: parsed.data.senderPhone ?? null,
+        senderSocialPlatform:
+          parsed.data.senderSocialHandle && parsed.data.senderSocialPlatform
+            ? (parsed.data.senderSocialPlatform as SocialPlatform)
+            : null,
+        senderSocialHandle:
+          parsed.data.senderSocialPlatform && parsed.data.senderSocialHandle
+            ? parsed.data.senderSocialHandle
+            : null,
         // HARD-FORCED server-side: public submissions are ALWAYS PENDING & FEED
         status: ArticleStatus.PENDING,
         placement: ArticlePlacement.FEED,
@@ -105,6 +116,8 @@ export const articleService = {
       senderName?: string;
       senderEmail?: string;
       senderPhone?: string;
+      senderSocialPlatform?: string;
+      senderSocialHandle?: string;
       publishImmediately?: boolean;
       coverImageFile?: File | null;
     }
@@ -116,8 +129,10 @@ export const articleService = {
       placement: input.placement || "FEED",
       youtubeUrl: input.youtubeUrl,
       senderName: input.senderName || actor.name,
-      senderEmail: input.senderEmail || actor.email,
+      senderEmail: input.senderEmail || "",
       senderPhone: input.senderPhone,
+      senderSocialPlatform: input.senderSocialPlatform,
+      senderSocialHandle: input.senderSocialHandle,
       publishImmediately: Boolean(input.publishImmediately),
     });
 
@@ -153,8 +168,16 @@ export const articleService = {
         category: parsed.data.category as ArticleCategory,
         placement,
         senderName: parsed.data.senderName ?? actor.name,
-        senderEmail: parsed.data.senderEmail ?? actor.email,
+        senderEmail: parsed.data.senderEmail ?? null,
         senderPhone: parsed.data.senderPhone ?? null,
+        senderSocialPlatform:
+          parsed.data.senderSocialHandle && parsed.data.senderSocialPlatform
+            ? (parsed.data.senderSocialPlatform as SocialPlatform)
+            : null,
+        senderSocialHandle:
+          parsed.data.senderSocialPlatform && parsed.data.senderSocialHandle
+            ? parsed.data.senderSocialHandle
+            : null,
         status,
         publishedAt: canPublish ? new Date() : null,
         reviewedById: canPublish ? actor.id : null,
@@ -330,8 +353,10 @@ export const articleService = {
       placement?: string;
       youtubeUrl?: string;
       senderName: string;
-      senderEmail: string;
+      senderEmail?: string;
       senderPhone?: string;
+      senderSocialPlatform?: string;
+      senderSocialHandle?: string;
       coverImageFile?: File | null;
       removeCoverImage?: boolean;
     }
@@ -382,8 +407,16 @@ export const articleService = {
         category: parsed.data.category as ArticleCategory,
         placement: nextPlacement,
         senderName: parsed.data.senderName,
-        senderEmail: parsed.data.senderEmail,
+        senderEmail: parsed.data.senderEmail ?? null,
         senderPhone: parsed.data.senderPhone,
+        senderSocialPlatform:
+          parsed.data.senderSocialHandle && parsed.data.senderSocialPlatform
+            ? (parsed.data.senderSocialPlatform as SocialPlatform)
+            : null,
+        senderSocialHandle:
+          parsed.data.senderSocialPlatform && parsed.data.senderSocialHandle
+            ? parsed.data.senderSocialHandle
+            : null,
         ...(newCoverImageUrl
           ? { coverImage: newCoverImageUrl }
           : removeCoverImage
@@ -447,5 +480,15 @@ export const articleService = {
     });
 
     return { id: existing.id, slug: existing.slug };
+  },
+
+  async recordPublicView(articleId: string): Promise<boolean> {
+    if (!articleId || articleId.length > 64) return false;
+    return articleRepository.incrementViewCount(articleId);
+  },
+
+  async recordPublicShare(articleId: string): Promise<boolean> {
+    if (!articleId || articleId.length > 64) return false;
+    return articleRepository.incrementShareCount(articleId);
   },
 };

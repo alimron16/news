@@ -4,6 +4,7 @@ import type {
   ArticleCategory,
   ArticlePlacement,
   ArticleStatus,
+  SocialPlatform,
 } from "@prisma/client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,6 +16,7 @@ import {
   rejectArticleAction,
   updateArticleSlotAction,
 } from "@/actions/article.actions";
+import { AuthorSocialBadge } from "@/components/AuthorSocialBadge";
 import {
   ARTICLE_CATEGORIES,
   ARTICLE_PLACEMENTS,
@@ -22,6 +24,7 @@ import {
   getPlacementMeta,
 } from "@/lib/article-meta";
 import { hasPermission, type RoleName } from "@/lib/permissions";
+import { SOCIAL_PLATFORMS } from "@/lib/social";
 
 export interface DashboardArticleItem {
   id: string;
@@ -32,8 +35,12 @@ export interface DashboardArticleItem {
   category: ArticleCategory;
   placement: ArticlePlacement;
   senderName: string;
-  senderEmail: string;
+  senderEmail: string | null;
   senderPhone: string | null;
+  senderSocialPlatform: SocialPlatform | null;
+  senderSocialHandle: string | null;
+  viewCount: number;
+  shareCount: number;
   status: ArticleStatus;
   rejectNote: string | null;
   publishedAt: string | null;
@@ -95,7 +102,8 @@ export function AdminModerationDashboard({
       (a) =>
         a.title.toLowerCase().includes(q) ||
         a.senderName.toLowerCase().includes(q) ||
-        a.senderEmail.toLowerCase().includes(q) ||
+        (a.senderEmail ?? "").toLowerCase().includes(q) ||
+        (a.senderSocialHandle ?? "").toLowerCase().includes(q) ||
         a.category.toLowerCase().includes(q)
     );
   }, [articles, searchQuery]);
@@ -399,7 +407,7 @@ export function AdminModerationDashboard({
               <input
                 name="senderEmail"
                 type="email"
-                placeholder="Default: email Anda"
+                placeholder="Opsional"
                 className="nb-input"
               />
             </div>
@@ -410,6 +418,33 @@ export function AdminModerationDashboard({
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 className="nb-input file:font-mono-nb file:mr-2 file:rounded file:border-2 file:border-[#121212] file:bg-[#FFC837] file:px-2 file:py-0.5 file:text-xs file:font-bold"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="nb-label">Sosial Media Penulis (opsional)</label>
+              <select
+                name="senderSocialPlatform"
+                defaultValue=""
+                className="nb-input"
+              >
+                <option value="">-- Tidak ditampilkan --</option>
+                {SOCIAL_PLATFORMS.map((sp) => (
+                  <option key={sp.value} value={sp.value}>
+                    {sp.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="nb-label">Username Sosmed (opsional)</label>
+              <input
+                name="senderSocialHandle"
+                type="text"
+                placeholder="Contoh: budisantoso"
+                className="nb-input"
               />
             </div>
           </div>
@@ -536,12 +571,23 @@ export function AdminModerationDashboard({
                         {article.title}
                       </h3>
 
-                      <div className="font-mono-nb text-xs text-neutral-700">
-                        PENGIRIM: <strong>{article.senderName}</strong> (
-                        {article.senderEmail}
-                        {article.senderPhone ? ` · ${article.senderPhone}` : ""})
-                        {article.reviewedByName &&
-                          ` · REVIEWER: ${article.reviewedByName}`}
+                      <div className="font-mono-nb flex flex-wrap items-center gap-2 text-xs text-neutral-700">
+                        <span>
+                          PENGIRIM: <strong>{article.senderName}</strong>
+                          {article.senderEmail ? ` (${article.senderEmail})` : ""}
+                          {article.senderPhone ? ` · ${article.senderPhone}` : ""}
+                          {article.reviewedByName
+                            ? ` · REVIEWER: ${article.reviewedByName}`
+                            : ""}
+                        </span>
+                        <AuthorSocialBadge
+                          platform={article.senderSocialPlatform}
+                          handle={article.senderSocialHandle}
+                          compact
+                        />
+                        <span className="font-bold">
+                          👁 {article.viewCount} · ↗ {article.shareCount}
+                        </span>
                       </div>
 
                       {article.rejectNote && (

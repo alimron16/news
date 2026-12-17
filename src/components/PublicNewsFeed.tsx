@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AdSlotCard } from "@/components/AdSlotCard";
+import { ArticleShareBar } from "@/components/ArticleShareBar";
+import { AuthorSocialBadge } from "@/components/AuthorSocialBadge";
 import {
   ARTICLE_CATEGORIES,
   getCategoryMeta,
   type ArticleCategoryValue,
   type ArticlePlacementValue,
 } from "@/lib/article-meta";
+import type { SocialPlatformValue } from "@/lib/social";
 import type { AdBannerDTO } from "@/repositories/ad.repository";
 
 export interface PublicArticleCardItem {
@@ -23,6 +26,10 @@ export interface PublicArticleCardItem {
   category: ArticleCategoryValue;
   placement: ArticlePlacementValue;
   senderName: string;
+  senderSocialPlatform: SocialPlatformValue | null;
+  senderSocialHandle: string | null;
+  viewCount: number;
+  shareCount: number;
   publishedAtLabel: string;
   publishedAtFullLabel: string;
 }
@@ -45,6 +52,18 @@ export function PublicNewsFeed({
   const [activeArticle, setActiveArticle] =
     useState<PublicArticleCardItem | null>(null);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+  const [liveStats, setLiveStats] = useState<
+    Record<string, { viewCount: number; shareCount: number }>
+  >({});
+
+  function getStats(article: PublicArticleCardItem) {
+    return (
+      liveStats[article.id] ?? {
+        viewCount: article.viewCount,
+        shareCount: article.shareCount,
+      }
+    );
+  }
 
   useEffect(() => {
     if (!activeArticle) return;
@@ -309,9 +328,20 @@ export function PublicNewsFeed({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#121212] pt-3">
-                  <span className="font-mono-nb text-xs font-bold">
-                    OLEH: {heroMain.senderName.toUpperCase()}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-nb text-xs font-bold">
+                      OLEH: {heroMain.senderName.toUpperCase()}
+                    </span>
+                    <AuthorSocialBadge
+                      platform={heroMain.senderSocialPlatform}
+                      handle={heroMain.senderSocialHandle}
+                      compact
+                    />
+                    <span className="font-mono-nb text-[11px] font-bold opacity-80">
+                      👁 {getStats(heroMain).viewCount} · ↗{" "}
+                      {getStats(heroMain).shareCount}
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => setActiveArticle(heroMain)}
@@ -408,10 +438,21 @@ export function PublicNewsFeed({
                             {item.excerpt}
                           </p>
                         </div>
-                        <div className="flex items-center justify-between gap-2 border-t-2 border-dashed border-[#121212] pt-3">
-                          <span className="font-mono-nb text-xs font-bold">
-                            {item.senderName}
-                          </span>
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[#121212] pt-3">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono-nb text-xs font-bold">
+                              {item.senderName}
+                            </span>
+                            <AuthorSocialBadge
+                              platform={item.senderSocialPlatform}
+                              handle={item.senderSocialHandle}
+                              compact
+                            />
+                            <span className="font-mono-nb text-[11px] opacity-75">
+                              👁 {getStats(item).viewCount} · ↗{" "}
+                              {getStats(item).shareCount}
+                            </span>
+                          </div>
                           <button
                             type="button"
                             onClick={() => setActiveArticle(item)}
@@ -495,10 +536,21 @@ export function PublicNewsFeed({
                         </p>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 border-t-2 border-dashed border-[#121212] pt-3">
-                        <span className="font-mono-nb truncate text-xs font-bold">
-                          {article.senderName}
-                        </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[#121212] pt-3">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                          <span className="font-mono-nb truncate text-xs font-bold">
+                            {article.senderName}
+                          </span>
+                          <AuthorSocialBadge
+                            platform={article.senderSocialPlatform}
+                            handle={article.senderSocialHandle}
+                            compact
+                          />
+                          <span className="font-mono-nb text-[11px] opacity-75">
+                            👁 {getStats(article).viewCount} · ↗{" "}
+                            {getStats(article).shareCount}
+                          </span>
+                        </div>
                         <button
                           type="button"
                           onClick={() => setActiveArticle(article)}
@@ -578,11 +630,29 @@ export function PublicNewsFeed({
                   <span className="rounded-full border-2 border-[#121212] bg-[#B8F227] px-3 py-1">
                     PENULIS: {activeArticle.senderName.toUpperCase()}
                   </span>
+                  <AuthorSocialBadge
+                    platform={activeArticle.senderSocialPlatform}
+                    handle={activeArticle.senderSocialHandle}
+                  />
                   <span className="text-neutral-700 sm:hidden">
                     {activeArticle.publishedAtLabel}
                   </span>
                 </div>
               </header>
+
+              <ArticleShareBar
+                articleId={activeArticle.id}
+                slug={activeArticle.slug}
+                title={activeArticle.title}
+                initialViews={getStats(activeArticle).viewCount}
+                initialShares={getStats(activeArticle).shareCount}
+                onStatsChange={(stats) =>
+                  setLiveStats((prev) => ({
+                    ...prev,
+                    [activeArticle.id]: stats,
+                  }))
+                }
+              />
 
               {activeArticle.coverImage && (
                 <div className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#E8E2D2] shadow-[4px_4px_0px_#121212]">

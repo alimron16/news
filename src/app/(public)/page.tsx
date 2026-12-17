@@ -49,6 +49,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       category: row.category,
       placement: row.placement,
       senderName: row.senderName,
+      senderSocialPlatform: row.senderSocialPlatform,
+      senderSocialHandle: row.senderSocialHandle,
+      viewCount: row.viewCount,
+      shareCount: row.shareCount,
       publishedAtLabel: formatDateTimeId(row.publishedAt, "medium"),
       publishedAtFullLabel: formatDateTimeId(row.publishedAt, "full"),
     };

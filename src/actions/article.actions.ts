@@ -105,6 +105,8 @@ export async function updateArticleAction(
       senderName: String(formData.get("senderName") ?? ""),
       senderEmail: String(formData.get("senderEmail") ?? ""),
       senderPhone: String(formData.get("senderPhone") ?? ""),
+      senderSocialPlatform: String(formData.get("senderSocialPlatform") ?? ""),
+      senderSocialHandle: String(formData.get("senderSocialHandle") ?? ""),
       coverImageFile: coverImageEntry instanceof File ? coverImageEntry : null,
       removeCoverImage: formData.get("removeCoverImage") === "true",
     });
@@ -161,6 +163,10 @@ export async function createManualArticleAction(
         senderName: String(formData.get("senderName") ?? ""),
         senderEmail: String(formData.get("senderEmail") ?? ""),
         senderPhone: String(formData.get("senderPhone") ?? ""),
+        senderSocialPlatform: String(
+          formData.get("senderSocialPlatform") ?? ""
+        ),
+        senderSocialHandle: String(formData.get("senderSocialHandle") ?? ""),
         publishImmediately: formData.get("publishImmediately") === "true",
         coverImageFile: coverImageEntry instanceof File ? coverImageEntry : null,
       }

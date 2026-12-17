@@ -1,6 +1,7 @@
 import DOMPurify from "isomorphic-dompurify";
 import { z } from "zod";
 import { normalizeYouTubeUrl } from "@/lib/security/youtube";
+import { normalizeSocialHandle } from "@/lib/social";
 
 export const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
@@ -198,6 +199,49 @@ export const optionalYouTubeUrlSchema = z
   })
   .transform((v) => (v ? normalizeYouTubeUrl(v) : null));
 
+export const socialPlatformSchema = z.enum([
+  "INSTAGRAM",
+  "TIKTOK",
+  "X",
+  "FACEBOOK",
+  "YOUTUBE",
+  "LINKEDIN",
+  "THREADS",
+]);
+
+export const optionalEmailSchema = z
+  .string()
+  .trim()
+  .max(150, "Email terlalu panjang.")
+  .optional()
+  .transform((v) => (v && v.length > 0 ? v : null))
+  .refine(
+    (v) => !v || z.string().email().safeParse(v).success,
+    "Format email pengirim tidak valid."
+  );
+
+export const optionalSocialPlatformSchema = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v && v.length > 0 ? v : null))
+  .refine(
+    (v) => !v || socialPlatformSchema.safeParse(v).success,
+    "Platform sosial media tidak valid."
+  );
+
+export const optionalSocialHandleSchema = z
+  .string()
+  .trim()
+  .max(150, "Username sosial media terlalu panjang.")
+  .optional()
+  .transform((v) => (v && v.length > 0 ? v : null))
+  .refine(
+    (v) => !v || normalizeSocialHandle(v) !== null,
+    "Username sosial media tidak valid (gunakan huruf, angka, titik, atau underscore)."
+  )
+  .transform((v) => (v ? normalizeSocialHandle(v) : null));
+
 export const publicSubmitArticleSchema = z.object({
   title: z
     .string()
@@ -216,17 +260,15 @@ export const publicSubmitArticleSchema = z.object({
     .trim()
     .min(2, "Nama pengirim minimal 2 karakter.")
     .max(100, "Nama pengirim maksimal 100 karakter."),
-  senderEmail: z
-    .string()
-    .trim()
-    .email("Format email pengirim tidak valid.")
-    .max(150, "Email terlalu panjang."),
+  senderEmail: optionalEmailSchema,
   senderPhone: z
     .string()
     .trim()
     .max(30, "Nomor telepon terlalu panjang.")
     .optional()
     .transform((v) => (v && v.length > 0 ? v : undefined)),
+  senderSocialPlatform: optionalSocialPlatformSchema,
+  senderSocialHandle: optionalSocialHandleSchema,
   turnstileToken: z.string().optional(),
 });
 
@@ -250,13 +292,15 @@ export const adminCreateArticleSchema = z.object({
     .min(2, "Nama penulis minimal 2 karakter.")
     .max(100)
     .optional(),
-  senderEmail: z.string().trim().email("Format email tidak valid.").optional(),
+  senderEmail: optionalEmailSchema,
   senderPhone: z
     .string()
     .trim()
     .max(30)
     .optional()
     .transform((v) => (v && v.length > 0 ? v : undefined)),
+  senderSocialPlatform: optionalSocialPlatformSchema,
+  senderSocialHandle: optionalSocialHandleSchema,
   publishImmediately: z.boolean().optional().default(false),
 });
 
@@ -276,13 +320,15 @@ export const adminUpdateArticleSchema = z.object({
   placement: articlePlacementSchema.optional().default("FEED"),
   youtubeUrl: optionalYouTubeUrlSchema,
   senderName: z.string().trim().min(2).max(100),
-  senderEmail: z.string().trim().email(),
+  senderEmail: optionalEmailSchema,
   senderPhone: z
     .string()
     .trim()
     .max(30)
     .optional()
     .transform((v) => (v && v.length > 0 ? v : null)),
+  senderSocialPlatform: optionalSocialPlatformSchema,
+  senderSocialHandle: optionalSocialHandleSchema,
 });
 
 export const publishArticleSchema = z.object({

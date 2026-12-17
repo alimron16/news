@@ -87,13 +87,15 @@ describe("Strict Image Magic-Bytes Validation", () => {
 });
 
 describe("Public Submission Schema", () => {
-  it("strips unknown fields such as status=PUBLISHED and placement=HERO_MAIN", () => {
+  it("strips unknown fields such as status=PUBLISHED and placement=HERO_MAIN and allows optional email", () => {
     const parsed = publicSubmitArticleSchema.safeParse({
       title: "Judul Berita Publik yang Valid",
       content:
         "Ini adalah konten berita publik yang cukup panjang untuk lolos validasi minimal lima puluh karakter.",
       senderName: "Budi Santoso",
-      senderEmail: "budi@example.com",
+      senderEmail: "",
+      senderSocialPlatform: "INSTAGRAM",
+      senderSocialHandle: "@budi.santoso",
       status: "PUBLISHED",
       placement: "HERO_MAIN",
     });
@@ -103,6 +105,9 @@ describe("Public Submission Schema", () => {
       assert.equal("status" in parsed.data, false);
       assert.equal("placement" in parsed.data, false);
       assert.equal(parsed.data.category, "UMUM");
+      assert.equal(parsed.data.senderEmail, null);
+      assert.equal(parsed.data.senderSocialPlatform, "INSTAGRAM");
+      assert.equal(parsed.data.senderSocialHandle, "budi.santoso");
     }
   });
 });
