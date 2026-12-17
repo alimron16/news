@@ -9,7 +9,7 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 - **Menu Bagikan 1-Klik Ringkas + Open Graph Card Preview (`ArticleShareBar.tsx`, `src/lib/share-card.ts`, `src/app/layout.tsx`, `src/app/(public)/berita/[slug]/page.tsx`):**
   - Menyederhanakan fitur bagikan menjadi menu popover ringkas 1-klik (`WhatsApp / Status`, `Salin Link`, `IG / TikTok Story 9:16`, `IG / TikTok Post 4:5`, dan `Lainnya`).
   - Menambahkan metadata **Open Graph (`og:title`, `og:description`, `og:image`)** & **Twitter Card (`summary_large_image`)** lengkap dengan `metadataBase` agar setiap link berita yang dibagikan ke WhatsApp, WA Status, X, Facebook, Telegram, atau Threads otomatis menampilkan kartu preview bergambar yang dapat diklik langsung ke artikel.
-  - Untuk `IG / TikTok Story` & `Post`, 1 klik langsung men-generate kartu PNG HD (Canvas) + otomatis menyalin link/caption dan mengirim file via Web Share API Level 2 (atau fallback unduh PNG di desktop).
+  - Untuk `IG / TikTok Story` & `Post`, 1 klik langsung men-generate kartu PNG HD (Canvas lengkap dengan foto sampul, judul, cuplikan isi berita, penulis, & domain otomatis) + otomatis menyalin link/caption dan mengirim file via Web Share API Level 2 (atau fallback unduh PNG di desktop).
 - **Pencarian Tanggal Berita (`PublicNewsFeed.tsx`, `src/lib/format.ts`, `src/app/(public)/page.tsx`):**
   - Kotak pencarian kini mencocokkan judul, cuplikan, penulis, serta tanggal terbit berita (format Indonesia seperti `17 Des`, `Desember`, `2026`, `17/12/2026`, `2026-12-17`).
 - **Nama Kanal YouTube Otomatis via oEmbed (`src/lib/security/youtube.ts`):**

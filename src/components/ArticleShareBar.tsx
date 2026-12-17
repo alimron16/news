@@ -10,6 +10,7 @@ interface ArticleShareBarProps {
   articleId: string;
   slug: string;
   title: string;
+  excerpt?: string;
   categoryLabel?: string;
   categoryAccentHex?: string;
   coverImage?: string | null;
@@ -25,6 +26,7 @@ export function ArticleShareBar({
   articleId,
   slug,
   title,
+  excerpt = "",
   categoryLabel = "BERITA",
   categoryAccentHex = "#FFC837",
   coverImage = null,
@@ -178,6 +180,7 @@ export function ArticleShareBar({
     try {
       const { blob, filename } = await generateShareCardBlob({
         title,
+        excerpt,
         categoryLabel,
         categoryAccentHex,
         senderName,

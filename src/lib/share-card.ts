@@ -2,6 +2,7 @@ export type ShareCardFormat = "STORY" | "FEED";
 
 export interface ShareCardInput {
   title: string;
+  excerpt?: string;
   categoryLabel: string;
   categoryAccentHex?: string;
   senderName: string;
@@ -284,30 +285,34 @@ export async function generateShareCardBlob(
     : null;
 
   if (coverImg) {
-    const imgH = isStory ? 620 : 450;
+    const imgH = isStory ? 540 : 370;
     drawCoverImage(ctx, coverImg, innerX, cursorY, innerW, imgH, 20);
-    cursorY += imgH + 44;
+    cursorY += imgH + (isStory ? 38 : 28);
   } else {
     // Decorative accent bar when article has no cover image
-    const bannerH = isStory ? 180 : 120;
+    const bannerH = isStory ? 160 : 110;
     drawNeoBrutalBox(ctx, innerX, cursorY, innerW, bannerH, 20, "#FFC837", 8, 5);
     ctx.fillStyle = "#121212";
     ctx.font = `900 ${isStory ? 34 : 28}px "IBM Plex Mono", monospace`;
     ctx.textBaseline = "middle";
     ctx.fillText("★ KABAR PILIHAN REDAKSI", innerX + 32, cursorY + bannerH / 2);
-    cursorY += bannerH + 44;
+    cursorY += bannerH + (isStory ? 38 : 28);
   }
+
+  // Author badge pinned near bottom of card
+  const authorBarY = cardY + cardH - 102;
+  const contentBottomLimit = authorBarY - 40;
 
   // Article Title
   const titleFontSize = isStory
     ? coverImg
-      ? 54
-      : 66
+      ? 50
+      : 60
     : coverImg
-      ? 46
-      : 56;
-  const lineHeight = Math.round(titleFontSize * 1.24);
-  const maxLines = isStory ? (coverImg ? 6 : 8) : coverImg ? 4 : 6;
+      ? 40
+      : 50;
+  const lineHeight = Math.round(titleFontSize * 1.22);
+  const maxLines = isStory ? (coverImg ? 4 : 5) : coverImg ? 3 : 4;
 
   ctx.fillStyle = "#121212";
   ctx.font = `900 ${titleFontSize}px Georgia, "Times New Roman", serif`;
@@ -319,8 +324,37 @@ export async function generateShareCardBlob(
     cursorY += lineHeight;
   }
 
-  // Author badge pinned near bottom of card
-  const authorBarY = cardY + cardH - 108;
+  // Article Excerpt / Content Preview (dynamically sized to never overlap author bar)
+  const cleanExcerpt = input.excerpt?.replace(/\s+/g, " ").trim() ?? "";
+  if (cleanExcerpt) {
+    const excerptGap = isStory ? 24 : 16;
+    cursorY += excerptGap;
+    const excerptFontSize = isStory ? (coverImg ? 30 : 34) : coverImg ? 25 : 29;
+    const excerptLineHeight = Math.round(excerptFontSize * 1.45);
+    const remainingHeight = contentBottomLimit - cursorY;
+    const maxExcerptLines = Math.min(
+      isStory ? (coverImg ? 5 : 8) : coverImg ? 3 : 5,
+      Math.floor(remainingHeight / excerptLineHeight)
+    );
+
+    if (maxExcerptLines >= 1) {
+      ctx.fillStyle = "#333333";
+      ctx.font = `500 ${excerptFontSize}px "Plus Jakarta Sans", system-ui, -apple-system, sans-serif`;
+      ctx.textBaseline = "top";
+      const excerptLines = wrapTextLines(
+        ctx,
+        cleanExcerpt,
+        innerW,
+        maxExcerptLines
+      );
+      for (const line of excerptLines) {
+        ctx.fillText(line, innerX, cursorY);
+        cursorY += excerptLineHeight;
+      }
+    }
+  }
+
+  // Dashed divider & Author badge
   ctx.strokeStyle = "#121212";
   ctx.lineWidth = 4;
   ctx.setLineDash([12, 10]);

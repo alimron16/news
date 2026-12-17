@@ -667,6 +667,7 @@ export function PublicNewsFeed({
                 articleId={activeArticle.id}
                 slug={activeArticle.slug}
                 title={activeArticle.title}
+                excerpt={activeArticle.excerpt}
                 categoryLabel={getCategoryMeta(activeArticle.category).label}
                 categoryAccentHex={
                   getCategoryMeta(activeArticle.category).accentHex

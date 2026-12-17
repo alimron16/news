@@ -70,6 +70,11 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     ? await fetchYouTubeChannelInfo(article.youtubeUrl)
     : null;
   const catMeta = getCategoryMeta(article.category);
+  const plainContent = stripHtmlTags(article.content);
+  const articleExcerpt =
+    plainContent.length > 260
+      ? `${plainContent.slice(0, 260)}...`
+      : plainContent;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -118,6 +123,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
           articleId={article.id}
           slug={article.slug}
           title={article.title}
+          excerpt={articleExcerpt}
           categoryLabel={catMeta.label}
           categoryAccentHex={catMeta.accentHex}
           coverImage={article.coverImage}
