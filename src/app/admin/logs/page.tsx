@@ -35,7 +35,44 @@ export default async function AdminLogsPage() {
           </p>
         </div>
 
-        <div className="nb-card overflow-hidden">
+        {/* Mobile Cards (Mobile-First) */}
+        <div className="space-y-3 md:hidden">
+          {logs.length === 0 ? (
+            <div className="nb-card p-8 text-center text-sm font-semibold text-neutral-600">
+              Belum ada catatan audit log.
+            </div>
+          ) : (
+            logs.map((log) => (
+              <div key={log.id} className="nb-card space-y-2.5 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className={`nb-tag ${getActionBadgeColor(log.action)}`}>
+                    {log.action}
+                  </span>
+                  <span className="font-mono-nb text-[11px] text-neutral-600">
+                    {formatDateTimeId(log.createdAt, "short", "short")}
+                  </span>
+                </div>
+                <div className="text-sm font-bold text-[#121212]">
+                  {log.admin.name}{" "}
+                  <span className="font-mono-nb text-xs font-normal text-neutral-600">
+                    ({log.admin.role})
+                  </span>
+                </div>
+                <div className="font-mono-nb text-[11px] text-neutral-700">
+                  TARGET: <strong>{log.targetType}</strong> · {log.targetId}
+                </div>
+                {log.metadata && (
+                  <pre className="font-mono-nb overflow-x-auto rounded-lg border-2 border-[#121212] bg-[#F6F1E3] p-2 text-[11px] text-[#121212]">
+                    {JSON.stringify(log.metadata, null, 2)}
+                  </pre>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="nb-card hidden overflow-hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="font-mono-nb border-b-[3px] border-[#121212] bg-[#121212] text-xs uppercase text-[#B8F227]">

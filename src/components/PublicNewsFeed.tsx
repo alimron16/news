@@ -160,14 +160,14 @@ export function PublicNewsFeed({
       : `RUBRIK ${getCategoryMeta(selectedCategory).label.toUpperCase()}`;
 
   return (
-    <div className="space-y-8">
-      {/* Quick Category Chips + Search */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-6 sm:space-y-8">
+      {/* Quick Category Chips (swipeable on mobile) + Search */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
+        <div className="nb-scroll-chips">
           <button
             type="button"
             onClick={() => setSelectedCategory("ALL")}
-            className={`nb-chip cursor-pointer ${
+            className={`nb-chip shrink-0 cursor-pointer ${
               selectedCategory === "ALL" ? "nb-chip-active" : ""
             }`}
           >
@@ -182,7 +182,7 @@ export function PublicNewsFeed({
               key={cat.value}
               type="button"
               onClick={() => setSelectedCategory(cat.value)}
-              className={`nb-chip cursor-pointer ${
+              className={`nb-chip shrink-0 cursor-pointer ${
                 selectedCategory === cat.value ? "nb-chip-active" : ""
               }`}
             >
@@ -194,7 +194,7 @@ export function PublicNewsFeed({
           ))}
         </div>
 
-        <div className="nb-search-pill w-full max-w-xs">
+        <div className="nb-search-pill w-full md:max-w-xs">
           <span className="mr-2 text-sm" aria-hidden="true">
             🔍
           </span>
@@ -257,7 +257,7 @@ export function PublicNewsFeed({
               className="grid gap-6 lg:grid-cols-[1.5fr_1fr]"
             >
               {/* Main Amber Hero Card (HERO_MAIN) */}
-              <article className="nb-card-hero flex flex-col justify-between p-6">
+              <article className="nb-card-hero flex flex-col justify-between p-4 sm:p-6">
                 <div>
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -516,22 +516,22 @@ export function PublicNewsFeed({
         </>
       )}
 
-      {/* Wide Reader Popup Modal (Neo-Brutalist) */}
+      {/* Wide Reader Popup Modal (Mobile-first sheet -> Wide desktop modal) */}
       {activeArticle && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="reader-modal-title"
           onClick={() => setActiveArticle(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#121212]/70 p-2 backdrop-blur-[2px] sm:p-5"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#121212]/70 p-0 backdrop-blur-[2px] sm:items-center sm:p-5"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border-[3px] border-[#121212] bg-[#FFFDF7] shadow-[10px_10px_0px_#121212]"
+            className="flex h-[94dvh] w-full max-w-6xl flex-col overflow-hidden rounded-t-2xl border-t-[3px] border-[#121212] bg-[#FFFDF7] sm:h-auto sm:max-h-[94dvh] sm:rounded-2xl sm:border-[3px] sm:shadow-[10px_10px_0px_#121212]"
           >
             {/* Modal Sticky Top Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#121212] bg-[#FFC837] px-5 py-3">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#121212] bg-[#FFC837] px-4 py-2.5 sm:px-5 sm:py-3">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                 <span
                   className={`nb-tag ${
                     getCategoryMeta(activeArticle.category).tagBg
@@ -542,7 +542,7 @@ export function PublicNewsFeed({
                 {activeArticle.hasVideo && (
                   <span className="nb-tag bg-[#FF5CA8]">▶ VIDEO</span>
                 )}
-                <span className="font-mono-nb hidden text-xs font-bold sm:inline">
+                <span className="font-mono-nb hidden text-xs font-bold md:inline">
                   {activeArticle.publishedAtFullLabel}
                 </span>
               </div>
@@ -551,16 +551,14 @@ export function PublicNewsFeed({
                 <button
                   type="button"
                   onClick={() => handleCopyShareLink(activeArticle.slug)}
-                  className="nb-btn nb-btn-card px-3 py-1 text-xs"
+                  className="nb-btn nb-btn-card px-2.5 py-1 text-xs sm:px-3"
                 >
-                  {copiedSlug === activeArticle.slug
-                    ? "✓ LINK DISALIN"
-                    : "SALIN LINK"}
+                  {copiedSlug === activeArticle.slug ? "✓ DISALIN" : "SALIN LINK"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveArticle(null)}
-                  className="nb-btn nb-btn-pink px-3 py-1 text-xs"
+                  className="nb-btn nb-btn-pink px-2.5 py-1 text-xs sm:px-3"
                 >
                   TUTUP [X]
                 </button>
@@ -568,7 +566,7 @@ export function PublicNewsFeed({
             </div>
 
             {/* Modal Scrollable Reader Body */}
-            <div className="space-y-6 overflow-y-auto p-6 sm:p-10">
+            <div className="space-y-5 overflow-y-auto p-4 sm:space-y-6 sm:p-8 lg:p-10">
               <header className="space-y-3 border-b-[3px] border-dashed border-[#121212] pb-5">
                 <h2
                   id="reader-modal-title"

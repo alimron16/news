@@ -193,8 +193,69 @@ export function AdminUsersManager({
         </div>
       </form>
 
-      {/* Admin Table */}
-      <div className="nb-card overflow-hidden">
+      {/* Mobile Cards (Mobile-First) */}
+      <div className="space-y-3 md:hidden">
+        {admins.map((item) => {
+          const isSelf = item.id === currentAdminId;
+          return (
+            <div key={item.id} className="nb-card space-y-3 p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-[#121212]">
+                    {item.name}{" "}
+                    {isSelf && (
+                      <span className="nb-tag ml-1 bg-[#9B72FF] text-[10px]">
+                        ANDA
+                      </span>
+                    )}
+                  </div>
+                  <div className="font-mono-nb truncate text-xs text-neutral-600">
+                    {item.email}
+                  </div>
+                </div>
+                <span
+                  className={`nb-tag shrink-0 ${
+                    item.isActive ? "bg-[#B8F227]" : "bg-[#FF5CA8]"
+                  }`}
+                >
+                  {item.isActive ? "AKTIF" : "NONAKTIF"}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-dashed border-[#121212] pt-3">
+                <select
+                  disabled={isPending || isSelf}
+                  value={item.role}
+                  onChange={(e) =>
+                    handleRoleChange(item.id, e.target.value as Role)
+                  }
+                  className="font-mono-nb rounded-lg border-2 border-[#121212] bg-[#FFFDF7] px-2.5 py-1.5 text-xs font-bold disabled:opacity-50"
+                >
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  disabled={isPending || isSelf}
+                  onClick={() => handleToggleActive(item.id, !item.isActive)}
+                  className={`nb-btn px-3 py-1 text-xs ${
+                    item.isActive ? "nb-btn-pink" : "nb-btn-lime"
+                  }`}
+                >
+                  {item.isActive ? "NONAKTIFKAN" : "AKTIFKAN"}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Admin Table */}
+      <div className="nb-card hidden overflow-hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="font-mono-nb border-b-[3px] border-[#121212] bg-[#121212] text-xs uppercase text-[#B8F227]">

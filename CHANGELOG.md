@@ -38,6 +38,11 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 - Memperbaiki `prisma/seed.ts` agar menjalankan ulang `npm run db:seed` otomatis mengisi `youtubeUrl` pada artikel seeder yang sudah ada, serta menambahkan contoh embed video YouTube ke 3 artikel `PUBLISHED` (`HERO_MAIN`, `HERO_SIDE`, dan `FEED`).
 
 ### Changed
+- **Mobile-First Responsive Redesign (Multi-Device):**
+  - Menambahkan utility `.nb-scroll-chips` (horizontal swipeable chip strip di mobile), touch target minimal 38–42px, input font `16px` di mobile (mencegah auto-zoom iOS Safari), dan hard-shadow adaptif di `src/app/globals.css`.
+  - Merapikan `PublicHeader.tsx` & `AdminNav.tsx` agar tetap satu baris rapi di layar 360px–430px dengan drawer responsif hingga breakpoint `lg`.
+  - Mengubah Reader Popup Modal di `PublicNewsFeed.tsx` menjadi full-height bottom sheet (`h-[94dvh]`) di mobile dan modal lebar `max-w-6xl` di desktop.
+  - Mengubah KPI strip dashboard admin menjadi 3 kolom ringkas di mobile, menampilkan thumbnail artikel di mobile, serta menambahkan layout **Mobile Cards (`md:hidden`)** untuk halaman Manajemen Admin & Audit Log agar bebas scroll tabel horizontal di HP.
 - Memperbarui [README.md](./README.md) agar mencakup seluruh fitur terbaru (Neo-Brutalist UI, kategori & slot card, popup modal lebar, embed YouTube, custom Running Text `/admin/settings`, manajemen slot iklan `/admin/ads`, matriks RBAC 10 permission, dan 18 unit tests).
 - Menghapus menu `Portal Redaksi (Admin)` dari sidebar navigasi publik di `src/components/PublicHeader.tsx` agar sidebar fokus pada navigasi pembaca (akses admin tetap langsung melalui `/admin`).
 - Memperlebar popup Reader Modal berita di `src/components/PublicNewsFeed.tsx` dari `max-w-4xl` menjadi `max-w-6xl` (`max-h-[94vh]`) agar lebih lega saat membaca berita dan menonton video YouTube.

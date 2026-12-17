@@ -83,9 +83,15 @@
 .nb-card {
   background: var(--card);
   border: var(--border);
-  box-shadow: var(--shadow);
+  box-shadow: 4px 4px 0px var(--ink);
   border-radius: var(--radius);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .nb-card {
+    box-shadow: var(--shadow);
+  }
 }
 
 .nb-card-hover:hover {
@@ -96,9 +102,15 @@
 .nb-card-hero {
   background: var(--accent-amber);
   border: var(--border);
-  box-shadow: var(--shadow);
+  box-shadow: 4px 4px 0px var(--ink);
   border-radius: var(--radius);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .nb-card-hero {
+    box-shadow: var(--shadow);
+  }
 }
 
 .nb-card-hero:hover {
@@ -112,16 +124,25 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 38px;
   border: var(--border);
   box-shadow: var(--shadow-sm);
   border-radius: 10px;
-  padding: 8px 14px;
+  padding: 7px 12px;
   font-family: var(--font-mono), "IBM Plex Mono", monospace;
   font-weight: 700;
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   color: var(--ink);
   cursor: pointer;
+  white-space: nowrap;
   transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+@media (min-width: 640px) {
+  .nb-btn {
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
 }
 
 .nb-btn:hover:not(:disabled) {
@@ -238,18 +259,49 @@
 .nb-section-title {
   font-family: var(--font-fraunces), "Fraunces", serif;
   font-weight: 900;
-  font-size: 1.45rem;
+  font-size: 1.15rem;
   background: var(--accent-violet);
   color: var(--ink);
   border: var(--border);
   box-shadow: var(--shadow-sm);
-  padding: 5px 14px;
+  padding: 4px 12px;
   border-radius: 10px;
   transform: rotate(-1deg);
   display: inline-block;
 }
 
-/* Inputs & Forms */
+@media (min-width: 640px) {
+  .nb-section-title {
+    font-size: 1.45rem;
+    padding: 5px 14px;
+  }
+}
+
+/* Horizontal swipeable chip strip on mobile */
+.nb-scroll-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.nb-scroll-chips::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .nb-scroll-chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    padding-bottom: 0;
+  }
+}
+
+/* Inputs & Forms (16px on mobile prevents iOS Safari auto-zoom) */
 .nb-label {
   display: block;
   font-family: var(--font-mono), "IBM Plex Mono", monospace;
@@ -262,15 +314,22 @@
 
 .nb-input {
   width: 100%;
+  min-height: 42px;
   background: var(--bg);
   border: 2.5px solid var(--ink);
   border-radius: 8px;
   padding: 9px 12px;
   font-family: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--ink);
   transition: box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+@media (min-width: 640px) {
+  .nb-input {
+    font-size: 0.92rem;
+  }
 }
 
 .nb-input:focus {
@@ -282,6 +341,7 @@
 .nb-search-pill {
   display: flex;
   align-items: center;
+  min-height: 42px;
   background: var(--bg);
   border: var(--border);
   border-radius: 999px;
@@ -295,8 +355,14 @@
   outline: none;
   width: 100%;
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 1rem;
   color: var(--ink);
+}
+
+@media (min-width: 640px) {
+  .nb-search-pill input {
+    font-size: 0.88rem;
+  }
 }
 
 /* Side Drawer */

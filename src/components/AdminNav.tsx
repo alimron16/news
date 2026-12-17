@@ -89,27 +89,28 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
     <>
       {/* Admin Running Strip */}
       <div className="nb-ticker-wrap" aria-label="Status panel redaksi">
-        <div className="font-mono-nb mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-2 px-4 text-xs font-bold">
-          <span>⚡ MEJA REDAKSI WARTA GARDU · RBAC/PBAC ACTIVE</span>
-          <span>
+        <div className="font-mono-nb mx-auto flex max-w-[1180px] items-center justify-between gap-2 px-3 text-[11px] font-bold sm:px-4 sm:text-xs">
+          <span className="truncate">⚡ MEJA REDAKSI WARTA GARDU</span>
+          <span className="hidden sm:inline">
             LOGIN SEBAGAI: {admin.name.toUpperCase()} ({admin.role})
           </span>
+          <span className="shrink-0 sm:hidden">{admin.role}</span>
         </div>
       </div>
 
       {/* Sticky Topbar */}
       <header className="nb-topbar">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-5">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+          <div className="flex items-center gap-4 lg:gap-5">
             <Link
               href="/admin"
-              className="font-display flex items-center gap-2 text-xl font-black tracking-tight text-[#121212] sm:text-2xl"
+              className="font-display flex shrink-0 items-center gap-1.5 text-lg font-black tracking-tight text-[#121212] sm:gap-2 sm:text-2xl"
             >
               <span>WARTA</span>
               <span className="nb-logo-pill">ADMIN</span>
             </Link>
 
-            <nav className="hidden items-center gap-2 md:flex">
+            <nav className="hidden items-center gap-2 lg:flex">
               {visibleItems.map((item) => (
                 <Link
                   key={item.href}
@@ -127,9 +128,9 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <span
-              className={`nb-tag hidden sm:inline-flex ${
+              className={`nb-tag hidden md:inline-flex ${
                 ROLE_BADGE_STYLE[admin.role]
               }`}
             >
@@ -140,10 +141,10 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Buka menu admin"
-              className="nb-btn nb-btn-amber md:hidden"
+              className="nb-btn nb-btn-amber lg:hidden"
             >
               <span>☰</span>
-              <span>MENU</span>
+              <span className="hidden sm:inline">MENU</span>
             </button>
 
             <form action={logoutAdminAction}>
@@ -155,21 +156,21 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
         </div>
       </header>
 
-      {/* Mobile Drawer Backdrop */}
+      {/* Mobile/Tablet Drawer Backdrop */}
       <div
         onClick={() => setDrawerOpen(false)}
         aria-hidden={!drawerOpen}
-        className={`fixed inset-0 z-50 bg-[#121212]/55 backdrop-blur-[2px] transition-opacity duration-200 md:hidden ${
+        className={`fixed inset-0 z-50 bg-[#121212]/55 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden ${
           drawerOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"
         }`}
       />
 
-      {/* Mobile Cyan Side Drawer */}
+      {/* Mobile/Tablet Cyan Side Drawer */}
       <aside
         aria-label="Menu navigasi admin"
-        className={`nb-drawer fixed top-0 bottom-0 left-0 z-50 flex w-[min(320px,86vw)] flex-col justify-between overflow-y-auto p-5 transition-transform duration-200 ease-out md:hidden ${
+        className={`nb-drawer fixed top-0 bottom-0 left-0 z-50 flex w-[min(320px,86vw)] flex-col justify-between overflow-y-auto p-5 transition-transform duration-200 ease-out lg:hidden ${
           drawerOpen ? "translate-x-0" : "-translate-x-[108%]"
         }`}
       >

@@ -270,30 +270,30 @@ export function AdminModerationDashboard({
         )}
       </div>
 
-      {/* KPI Summary Strip */}
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* KPI Summary Strip (compact 3-col even on mobile) */}
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
         {statCards.map((card) => {
           const isActive = activeStatus === card.status;
           return (
             <Link
               key={card.status}
               href={`/admin?status=${card.status}`}
-              className={`nb-card nb-card-hover block p-5 ${card.bg} ${
-                isActive ? "ring-4 ring-[#121212] ring-offset-2" : ""
+              className={`nb-card nb-card-hover block p-3 sm:p-5 ${card.bg} ${
+                isActive ? "ring-2 ring-[#121212] ring-offset-2 sm:ring-4" : ""
               }`}
             >
-              <div className="font-mono-nb flex items-center justify-between text-xs font-bold">
-                <span>{card.label}</span>
+              <div className="font-mono-nb flex items-center justify-between gap-1 text-[10px] font-bold sm:text-xs">
+                <span className="truncate">{card.status}</span>
                 {isActive && (
-                  <span className="rounded-full bg-[#121212] px-2 py-0.5 text-[10px] text-[#FFFDF7]">
+                  <span className="hidden rounded-full bg-[#121212] px-2 py-0.5 text-[10px] text-[#FFFDF7] sm:inline">
                     AKTIF
                   </span>
                 )}
               </div>
-              <div className="font-display mt-2 text-4xl font-black text-[#121212]">
+              <div className="font-display mt-1 text-2xl font-black text-[#121212] sm:mt-2 sm:text-4xl">
                 {counts[card.status] ?? 0}
               </div>
-              <div className="mt-1 text-xs font-semibold text-[#121212]/80">
+              <div className="mt-0.5 hidden text-xs font-semibold text-[#121212]/80 sm:block">
                 {card.desc}
               </div>
             </Link>
@@ -446,14 +446,14 @@ export function AdminModerationDashboard({
       )}
 
       {/* Filter Chips & Search Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
+        <div className="nb-scroll-chips">
           {(["PENDING", "PUBLISHED", "REJECTED"] as ArticleStatus[]).map(
             (st) => (
               <Link
                 key={st}
                 href={`/admin?status=${st}`}
-                className={`nb-chip ${
+                className={`nb-chip shrink-0 ${
                   activeStatus === st ? "nb-chip-active" : ""
                 }`}
               >
@@ -466,7 +466,7 @@ export function AdminModerationDashboard({
           )}
         </div>
 
-        <div className="nb-search-pill w-full max-w-xs">
+        <div className="nb-search-pill w-full md:max-w-xs">
           <span className="mr-2 text-sm" aria-hidden="true">
             🔍
           </span>
@@ -500,15 +500,15 @@ export function AdminModerationDashboard({
             const isSlotOpen = slotPanel?.articleId === article.id;
 
             return (
-              <div key={article.id} className="nb-card p-5">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="flex min-w-0 flex-1 items-start gap-4">
+              <div key={article.id} className="nb-card p-4 sm:p-5">
+                <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                  <div className="flex min-w-0 flex-1 flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
                     {article.coverImage && (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={article.coverImage}
                         alt={article.title}
-                        className="hidden h-20 w-28 shrink-0 rounded-lg border-[2.5px] border-[#121212] object-cover sm:block"
+                        className="h-36 w-full shrink-0 rounded-lg border-[2.5px] border-[#121212] object-cover sm:h-20 sm:w-28"
                       />
                     )}
                     <div className="min-w-0 flex-1 space-y-1.5">

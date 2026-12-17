@@ -69,19 +69,20 @@ export function PublicHeader({
 
       {/* Sticky Topbar */}
       <header className="nb-topbar">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-[1180px] items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
           <Link
             href="/"
-            className="font-display flex items-center gap-2 text-2xl font-black tracking-tight text-[#121212] sm:text-[1.75rem]"
+            className="font-display flex shrink-0 items-center gap-1.5 text-xl font-black tracking-tight text-[#121212] sm:gap-2 sm:text-[1.75rem]"
           >
             <span>WARTA</span>
             <span className="nb-logo-pill">GARDU</span>
           </Link>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5">
             <Link href="/kirim-berita" className="nb-btn nb-btn-lime">
               <span>＋</span>
-              <span>KIRIM BERITA</span>
+              <span className="hidden sm:inline">KIRIM BERITA</span>
+              <span className="sm:hidden">KIRIM</span>
             </Link>
             <button
               type="button"
@@ -90,7 +91,7 @@ export function PublicHeader({
               className="nb-btn nb-btn-amber"
             >
               <span>☰</span>
-              <span>MENU</span>
+              <span className="hidden xs:inline sm:inline">MENU</span>
             </button>
           </div>
         </div>
