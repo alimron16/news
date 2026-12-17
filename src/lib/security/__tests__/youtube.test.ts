@@ -4,6 +4,8 @@ import {
   extractYouTubeVideoId,
   getYouTubeEmbedUrl,
   normalizeYouTubeUrl,
+  parseYouTubeOEmbedResponse,
+  sanitizeYouTubeChannelUrl,
 } from "@/lib/security/youtube";
 
 describe("YouTube Embed URL Security Parser", () => {
@@ -55,5 +57,29 @@ describe("YouTube Embed URL Security Parser", () => {
       null
     );
     assert.equal(extractYouTubeVideoId(""), null);
+  });
+
+  it("parses valid YouTube oEmbed channel metadata and rejects unsafe author_url", () => {
+    const valid = parseYouTubeOEmbedResponse({
+      author_name: "Warta Gardu Official",
+      author_url: "https://www.youtube.com/@wartagardu",
+    });
+    assert.deepEqual(valid, {
+      channelName: "Warta Gardu Official",
+      channelUrl: "https://www.youtube.com/@wartagardu",
+    });
+
+    const unsafeUrl = parseYouTubeOEmbedResponse({
+      author_name: "Channel Test",
+      author_url: "javascript:alert(1)",
+    });
+    assert.deepEqual(unsafeUrl, {
+      channelName: "Channel Test",
+      channelUrl: null,
+    });
+
+    assert.equal(sanitizeYouTubeChannelUrl("https://evil.com/@fake"), null);
+    assert.equal(sanitizeYouTubeChannelUrl("http://www.youtube.com/@http"), null);
+    assert.equal(parseYouTubeOEmbedResponse({ author_name: "   " }), null);
   });
 });

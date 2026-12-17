@@ -12,13 +12,14 @@ export const ARTICLE_CATEGORIES: ReadonlyArray<{
   value: ArticleCategoryValue;
   label: string;
   tagBg: string;
+  accentHex: string;
 }> = [
-  { value: "POLITIK", label: "Politik", tagBg: "bg-[#FF85B3]" },
-  { value: "OLAHRAGA", label: "Olahraga", tagBg: "bg-[#B8F227]" },
-  { value: "TEKNOLOGI", label: "Teknologi", tagBg: "bg-[#2CEAA3]" },
-  { value: "BUDAYA", label: "Budaya", tagBg: "bg-[#FFC837]" },
-  { value: "SAINS", label: "Sains", tagBg: "bg-[#B89CFF]" },
-  { value: "UMUM", label: "Umum", tagBg: "bg-[#FFFDF7]" },
+  { value: "POLITIK", label: "Politik", tagBg: "bg-[#FF85B3]", accentHex: "#FF85B3" },
+  { value: "OLAHRAGA", label: "Olahraga", tagBg: "bg-[#B8F227]", accentHex: "#B8F227" },
+  { value: "TEKNOLOGI", label: "Teknologi", tagBg: "bg-[#2CEAA3]", accentHex: "#2CEAA3" },
+  { value: "BUDAYA", label: "Budaya", tagBg: "bg-[#FFC837]", accentHex: "#FFC837" },
+  { value: "SAINS", label: "Sains", tagBg: "bg-[#B89CFF]", accentHex: "#B89CFF" },
+  { value: "UMUM", label: "Umum", tagBg: "bg-[#FFFDF7]", accentHex: "#FFFDF7" },
 ] as const;
 
 export const ARTICLE_PLACEMENTS: ReadonlyArray<{

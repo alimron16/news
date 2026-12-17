@@ -22,6 +22,8 @@ export interface PublicArticleCardItem {
   content: string;
   coverImage: string | null;
   youtubeEmbedUrl: string | null;
+  youtubeChannelName?: string | null;
+  youtubeChannelUrl?: string | null;
   hasVideo?: boolean;
   category: ArticleCategoryValue;
   placement: ArticlePlacementValue;
@@ -30,6 +32,8 @@ export interface PublicArticleCardItem {
   senderSocialHandle: string | null;
   viewCount: number;
   shareCount: number;
+  publishedAtIso?: string | null;
+  publishedAtSearchText?: string;
   publishedAtLabel: string;
   publishedAtFullLabel: string;
 }
@@ -49,11 +53,17 @@ export function PublicNewsFeed({
     ArticleCategoryValue | "ALL"
   >(initialCategory);
   const [query, setQuery] = useState("");
+  const [selectedDate, setSelectedDate] = useState("");
   const [activeArticle, setActiveArticle] =
     useState<PublicArticleCardItem | null>(null);
   const [liveStats, setLiveStats] = useState<
     Record<string, { viewCount: number; shareCount: number }>
   >({});
+
+  // Sync category filter when user navigates via Sidebar or Footer links (`/?kategori=...`)
+  useEffect(() => {
+    setSelectedCategory(initialCategory);
+  }, [initialCategory]);
 
   function getStats(article: PublicArticleCardItem) {
     return (
@@ -100,17 +110,26 @@ export function PublicNewsFeed({
       if (selectedCategory !== "ALL" && a.category !== selectedCategory) {
         return false;
       }
+      if (selectedDate && a.publishedAtIso !== selectedDate) {
+        return false;
+      }
       if (!q) return true;
       return (
         a.title.toLowerCase().includes(q) ||
         a.excerpt.toLowerCase().includes(q) ||
-        a.senderName.toLowerCase().includes(q)
+        a.senderName.toLowerCase().includes(q) ||
+        a.publishedAtLabel.toLowerCase().includes(q) ||
+        a.publishedAtFullLabel.toLowerCase().includes(q) ||
+        (a.publishedAtSearchText ?? "").includes(q)
       );
     });
-  }, [articles, selectedCategory, query]);
+  }, [articles, selectedCategory, selectedDate, query]);
 
   const usePlacementHero =
-    selectedCategory === "ALL" && !query.trim() && filtered.length > 0;
+    selectedCategory === "ALL" &&
+    !query.trim() &&
+    !selectedDate &&
+    filtered.length > 0;
 
   const adSlot1 = useMemo(
     () => activeAds.find((ad) => ad.slot === "HERO_AD_1") ?? null,
@@ -231,27 +250,52 @@ export function PublicNewsFeed({
           ))}
         </div>
 
-        <div className="nb-search-pill w-full md:max-w-xs">
-          <span className="mr-2 text-sm" aria-hidden="true">
-            🔍
-          </span>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari judul atau penulis..."
-            aria-label="Cari berita"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="font-mono-nb ml-1 cursor-pointer text-xs font-bold text-[#121212]"
-              aria-label="Hapus pencarian"
-            >
-              ✕
-            </button>
-          )}
+        <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">
+          <div className="nb-search-pill w-full sm:flex-1 md:w-64">
+            <span className="mr-2 text-sm" aria-hidden="true">
+              🔍
+            </span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari judul, penulis, tanggal..."
+              aria-label="Cari berita berdasarkan judul, penulis, atau tanggal"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="font-mono-nb ml-1 cursor-pointer text-xs font-bold text-[#121212]"
+                aria-label="Hapus pencarian"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+
+          <div className="nb-search-pill w-full sm:w-auto">
+            <span className="mr-1.5 text-sm" aria-hidden="true">
+              📅
+            </span>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              aria-label="Filter tanggal terbit berita"
+              className="font-mono-nb min-w-[132px] cursor-pointer text-xs font-bold"
+            />
+            {selectedDate && (
+              <button
+                type="button"
+                onClick={() => setSelectedDate("")}
+                className="font-mono-nb ml-1 cursor-pointer text-xs font-bold text-[#121212]"
+                aria-label="Hapus filter tanggal"
+              >
+                ✕
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -278,6 +322,7 @@ export function PublicNewsFeed({
               onClick={() => {
                 setSelectedCategory("ALL");
                 setQuery("");
+                setSelectedDate("");
               }}
               className="nb-btn nb-btn-amber"
             >
@@ -494,7 +539,9 @@ export function PublicNewsFeed({
                 <h2 className="nb-section-title">
                   {query.trim()
                     ? `HASIL PENCARIAN: "${query.trim().toUpperCase()}"`
-                    : activeCategoryLabel}
+                    : selectedDate
+                      ? `BERITA TANGGAL ${selectedDate}`
+                      : activeCategoryLabel}
                 </h2>
                 <span className="font-mono-nb text-xs font-bold">
                   {filtered.length} BERITA TERPUBLIKASI
@@ -655,6 +702,13 @@ export function PublicNewsFeed({
                 articleId={activeArticle.id}
                 slug={activeArticle.slug}
                 title={activeArticle.title}
+                categoryLabel={getCategoryMeta(activeArticle.category).label}
+                categoryAccentHex={
+                  getCategoryMeta(activeArticle.category).accentHex
+                }
+                coverImage={activeArticle.coverImage}
+                senderName={activeArticle.senderName}
+                publishedAtLabel={activeArticle.publishedAtLabel}
                 initialViews={getStats(activeArticle).viewCount}
                 initialShares={getStats(activeArticle).shareCount}
                 onStatsChange={(stats) =>
@@ -681,9 +735,23 @@ export function PublicNewsFeed({
                   aria-label="Video YouTube terkait"
                   className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#121212] shadow-[5px_5px_0px_#121212]"
                 >
-                  <div className="font-mono-nb flex items-center justify-between border-b-[2.5px] border-[#121212] bg-[#FF5CA8] px-3.5 py-2 text-xs font-bold text-[#121212]">
+                  <div className="font-mono-nb flex flex-wrap items-center justify-between gap-2 border-b-[2.5px] border-[#121212] bg-[#FF5CA8] px-3.5 py-2 text-xs font-bold text-[#121212]">
                     <span>▶ VIDEO LIPUTAN YOUTUBE</span>
-                    <span>EMBED AMAN (NO-COOKIE)</span>
+                    {activeArticle.youtubeChannelUrl ? (
+                      <a
+                        href={activeArticle.youtubeChannelUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="truncate rounded-md border-2 border-[#121212] bg-[#FFFDF7] px-2 py-0.5 text-[11px] hover:bg-[#FFC837]"
+                      >
+                        KANAL: {(activeArticle.youtubeChannelName ?? "YOUTUBE").toUpperCase()} ↗
+                      </a>
+                    ) : (
+                      <span className="truncate rounded-md border-2 border-[#121212] bg-[#FFFDF7] px-2 py-0.5 text-[11px]">
+                        KANAL:{" "}
+                        {(activeArticle.youtubeChannelName ?? "YOUTUBE").toUpperCase()}
+                      </span>
+                    )}
                   </div>
                   <div className="aspect-video w-full">
                     <iframe
@@ -705,17 +773,10 @@ export function PublicNewsFeed({
                 dangerouslySetInnerHTML={{ __html: activeArticle.content }}
               />
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-dashed border-[#121212] pt-5">
+              <div className="border-t-[3px] border-dashed border-[#121212] pt-4">
                 <span className="font-mono-nb text-xs font-bold text-neutral-700">
                   Tekan ESC atau klik di luar popup untuk menutup.
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveArticle(null)}
-                  className="nb-btn nb-btn-ink"
-                >
-                  TUTUP ARTIKEL
-                </button>
               </div>
             </div>
           </div>

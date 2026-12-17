@@ -5,6 +5,16 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 ## [Unreleased]
 
 ### Added
+- **Sub-menu Kategori Accordion di Sidebar Publik (`PublicHeader.tsx`):** Menambahkan item **Kategori Berita** yang dapat dibuka/tutup (expand/collapse) di Cyan Side Drawer berisi daftar seluruh rubrik (`Semua Kategori` + 6 kategori dengan dot warna) serta sinkronisasi state query `/?kategori=...` di `PublicNewsFeed.tsx`.
+- **Share Card Generator untuk IG Story, TikTok Story, IG Feed, & TikTok Post (`src/lib/share-card.ts` & `ArticleShareBar.tsx`):**
+  - Menambahkan modal bagikan dengan auto-generate kartu visual PNG HD bergaya Neo-Brutalist WARTA GARDU via HTML5 Canvas untuk format **Story (9:16 — 1080×1920)** dan **Post Feed (4:5 — 1080×1350)**.
+  - Mendukung Web Share API Level 2 (`navigator.share({ files })`) agar di HP gambar langsung terkirim ke aplikasi Instagram/TikTok, plus fallback otomatis unduh PNG + salin caption & link di desktop.
+- **Pencarian Tanggal Berita & Filter Date Picker (`PublicNewsFeed.tsx`, `src/lib/format.ts`, `src/app/(public)/page.tsx`):**
+  - Kotak pencarian kini mencocokkan judul, cuplikan, penulis, serta tanggal terbit berita (format Indonesia seperti `17 Des`, `Desember`, `2026`, `17/12/2026`, `2026-12-17`).
+  - Menambahkan input **Filter Tanggal (`<input type="date">`)** dengan tombol reset cepat di sebelah kotak pencarian.
+- **Nama Kanal YouTube Otomatis via oEmbed (`src/lib/security/youtube.ts`):**
+  - Menambahkan `fetchYouTubeChannelInfo`, `parseYouTubeOEmbedResponse`, dan `sanitizeYouTubeChannelUrl` (SSRF-safe: hanya memanggil endpoint resmi `https://www.youtube.com/oembed` dengan 11-char video ID tervalidasi, cache 24 jam, dan validasi ketat `author_url` HTTPS YouTube) beserta unit test di `src/lib/security/__tests__/youtube.test.ts`.
+  - Mengganti label `EMBED AMAN (NO-COOKIE)` pada header video YouTube di Popup Berita & halaman `/berita/[slug]` dengan nama kanal pemilik video YouTube (dapat diklik ke channel-nya).
 - **Manajemen Password Admin (Ubah Password Sendiri & Reset Password oleh `SUPER_ADMIN`):**
   - Menambahkan halaman `/admin/password` (`ChangeOwnPasswordForm.tsx`, `changeOwnPasswordAction`, `adminService.changeOwnPassword`) agar setiap admin aktif dapat mengganti passwordnya sendiri (verifikasi password lama via `bcryptjs`, min. 8 karakter, tercatat `ADMIN_CHANGE_PASSWORD` di `AuditLog`).
   - Menambahkan tombol **`RESET PW`** di `/admin/users` (`resetAdminPasswordAction`, khusus `admin:manage`) agar `SUPER_ADMIN` dapat mereset password admin lain (tercatat `ADMIN_RESET_PASSWORD` di `AuditLog` tanpa mencatat isi password).
@@ -48,6 +58,7 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 - Memperbaiki `prisma/seed.ts` agar menjalankan ulang `npm run db:seed` otomatis mengisi `youtubeUrl` pada artikel seeder yang sudah ada, serta menambahkan contoh embed video YouTube ke 3 artikel `PUBLISHED` (`HERO_MAIN`, `HERO_SIDE`, dan `FEED`).
 
 ### Changed
+- Menghapus tombol **`TUTUP ARTIKEL`** yang redundan di pojok kanan bawah Reader Popup Modal (`PublicNewsFeed.tsx`) karena tombol `TUTUP [X]` sudah tersedia di sticky header atas.
 - Mengganti strip kategori slide horizontal di mobile (`PublicNewsFeed.tsx`) menjadi **dropdown kategori yang jelas (`RUBRIK: SEMUA`)** di layar `< 768px` agar seluruh rubrik langsung terlihat dalam 1 ketukan (chip kategori tetap tampil di tablet/desktop).
 - Menyederhanakan tombol bagikan berita di `ArticleShareBar.tsx` menjadi 1 tombol **`↗ BAGIKAN`** berbasis native Web Share API (`navigator.share`, dengan fallback salin link otomatis di desktop yang belum mendukung) dan menghapus tombol `SALIN LINK` duplikat di header Reader Modal (`PublicNewsFeed.tsx`).
 - **Mobile-First Responsive Redesign (Multi-Device):**

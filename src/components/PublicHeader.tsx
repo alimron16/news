@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ARTICLE_CATEGORIES } from "@/lib/article-meta";
 import type { SiteSettingsDTO } from "@/repositories/settings.repository";
 
 interface PublicHeaderProps {
@@ -18,6 +19,7 @@ export function PublicHeader({
 }: PublicHeaderProps) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -40,11 +42,6 @@ export function PublicHeader({
     tickerSettings.tickerText.trim().length > 0
       ? tickerSettings.tickerText.trim()
       : autoText;
-
-  const navLinks = [
-    { href: "/", label: "Beranda Berita", badge: "HOME" },
-    { href: "/kirim-berita", label: "Kirim Berita Publik", badge: "＋" },
-  ];
 
   return (
     <>
@@ -131,28 +128,110 @@ export function PublicHeader({
           </div>
 
           <ul className="flex flex-col gap-3">
-            {navLinks.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setDrawerOpen(false)}
-                    className={`nb-drawer-item ${
-                      isActive ? "nb-drawer-item-active" : ""
+            <li>
+              <Link
+                href="/"
+                onClick={() => setDrawerOpen(false)}
+                className={`nb-drawer-item ${
+                  pathname === "/" ? "nb-drawer-item-active" : ""
+                }`}
+              >
+                <span>Beranda Berita</span>
+                <span className="font-mono-nb rounded-full bg-[#121212] px-2.5 py-0.5 text-[0.72rem] text-[#FFFDF7]">
+                  HOME
+                </span>
+              </Link>
+            </li>
+
+            {/* Expandable Category Accordion */}
+            <li>
+              <button
+                type="button"
+                onClick={() => setCategoryMenuOpen((prev) => !prev)}
+                aria-expanded={categoryMenuOpen}
+                aria-controls="sidebar-category-submenu"
+                className={`nb-drawer-item w-full cursor-pointer text-left ${
+                  categoryMenuOpen ? "bg-[#FFC837]" : ""
+                }`}
+              >
+                <span>Kategori Berita</span>
+                <span className="font-mono-nb inline-flex items-center gap-1 rounded-full bg-[#121212] px-2.5 py-0.5 text-[0.72rem] text-[#FFFDF7]">
+                  <span>{ARTICLE_CATEGORIES.length}</span>
+                  <span
+                    className={`inline-block transition-transform duration-150 ${
+                      categoryMenuOpen ? "rotate-180" : ""
                     }`}
                   >
-                    <span>{item.label}</span>
-                    <span className="font-mono-nb rounded-full bg-[#121212] px-2.5 py-0.5 text-[0.72rem] text-[#FFFDF7]">
-                      {item.badge}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
+                    ▾
+                  </span>
+                </span>
+              </button>
+
+              {categoryMenuOpen && (
+                <ul
+                  id="sidebar-category-submenu"
+                  className="mt-2 ml-2 space-y-1.5 rounded-xl border-[2.5px] border-[#121212] bg-[#FFFDF7] p-2.5 shadow-[3px_3px_0px_#121212]"
+                >
+                  <li>
+                    <Link
+                      href="/"
+                      onClick={() => {
+                        setCategoryMenuOpen(false);
+                        setDrawerOpen(false);
+                      }}
+                      className="flex items-center justify-between rounded-lg border-2 border-transparent px-2.5 py-2 text-sm font-bold text-[#121212] transition hover:border-[#121212] hover:bg-[#FFC837]"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <span className="inline-block h-3 w-3 rounded-full border-2 border-[#121212] bg-[#121212]" />
+                        <span>Semua Kategori</span>
+                      </span>
+                      <span className="font-mono-nb text-[10px] opacity-70">
+                        ALL
+                      </span>
+                    </Link>
+                  </li>
+                  {ARTICLE_CATEGORIES.map((cat) => (
+                    <li key={cat.value}>
+                      <Link
+                        href={`/?kategori=${cat.value}`}
+                        onClick={() => {
+                          setCategoryMenuOpen(false);
+                          setDrawerOpen(false);
+                        }}
+                        className="flex items-center justify-between rounded-lg border-2 border-transparent px-2.5 py-2 text-sm font-bold text-[#121212] transition hover:border-[#121212] hover:bg-[#F6F1E3]"
+                      >
+                        <span className="inline-flex items-center gap-2">
+                          <span
+                            className={`inline-block h-3 w-3 rounded-full border-2 border-[#121212] ${cat.tagBg}`}
+                          />
+                          <span>{cat.label}</span>
+                        </span>
+                        <span className="font-mono-nb text-[10px] opacity-70">
+                          →
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+
+            <li>
+              <Link
+                href="/kirim-berita"
+                onClick={() => setDrawerOpen(false)}
+                className={`nb-drawer-item ${
+                  pathname.startsWith("/kirim-berita")
+                    ? "nb-drawer-item-active"
+                    : ""
+                }`}
+              >
+                <span>Kirim Berita Publik</span>
+                <span className="font-mono-nb rounded-full bg-[#121212] px-2.5 py-0.5 text-[0.72rem] text-[#FFFDF7]">
+                  ＋
+                </span>
+              </Link>
+            </li>
           </ul>
         </div>
 

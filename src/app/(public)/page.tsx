@@ -6,8 +6,16 @@ import {
   ARTICLE_CATEGORIES,
   type ArticleCategoryValue,
 } from "@/lib/article-meta";
-import { formatDateTimeId, stripHtmlTags } from "@/lib/format";
-import { getYouTubeEmbedUrl } from "@/lib/security/youtube";
+import {
+  formatDateIsoJakarta,
+  formatDateSearchTokens,
+  formatDateTimeId,
+  stripHtmlTags,
+} from "@/lib/format";
+import {
+  fetchYouTubeChannelInfo,
+  getYouTubeEmbedUrl,
+} from "@/lib/security/youtube";
 import { adRepository } from "@/repositories/ad.repository";
 import { articleRepository } from "@/repositories/article.repository";
 
@@ -35,8 +43,15 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       ? (normalizedCategory as ArticleCategoryValue)
       : "ALL";
 
-  const articles: PublicArticleCardItem[] = rows.map((row) => {
+  const youtubeInfos = await Promise.all(
+    rows.map((row) =>
+      row.youtubeUrl ? fetchYouTubeChannelInfo(row.youtubeUrl) : Promise.resolve(null)
+    )
+  );
+
+  const articles: PublicArticleCardItem[] = rows.map((row, index) => {
     const plain = stripHtmlTags(row.content);
+    const ytInfo = youtubeInfos[index];
     return {
       id: row.id,
       title: row.title,
@@ -45,6 +60,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       content: row.content,
       coverImage: row.coverImage,
       youtubeEmbedUrl: getYouTubeEmbedUrl(row.youtubeUrl),
+      youtubeChannelName: ytInfo?.channelName ?? null,
+      youtubeChannelUrl: ytInfo?.channelUrl ?? null,
       hasVideo: Boolean(row.youtubeUrl),
       category: row.category,
       placement: row.placement,
@@ -53,6 +70,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       senderSocialHandle: row.senderSocialHandle,
       viewCount: row.viewCount,
       shareCount: row.shareCount,
+      publishedAtIso: formatDateIsoJakarta(row.publishedAt),
+      publishedAtSearchText: formatDateSearchTokens(row.publishedAt),
       publishedAtLabel: formatDateTimeId(row.publishedAt, "medium"),
       publishedAtFullLabel: formatDateTimeId(row.publishedAt, "full"),
     };

@@ -5,7 +5,10 @@ import { ArticleShareBar } from "@/components/ArticleShareBar";
 import { AuthorSocialBadge } from "@/components/AuthorSocialBadge";
 import { getCategoryMeta } from "@/lib/article-meta";
 import { formatDateTimeId } from "@/lib/format";
-import { getYouTubeEmbedUrl } from "@/lib/security/youtube";
+import {
+  fetchYouTubeChannelInfo,
+  getYouTubeEmbedUrl,
+} from "@/lib/security/youtube";
 import { articleRepository } from "@/repositories/article.repository";
 
 // ISR: Revalidate every 60 seconds + on-demand via revalidatePath(`/berita/${slug}`)
@@ -39,6 +42,10 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
   }
 
   const youtubeEmbedUrl = getYouTubeEmbedUrl(article.youtubeUrl);
+  const youtubeChannel = article.youtubeUrl
+    ? await fetchYouTubeChannelInfo(article.youtubeUrl)
+    : null;
+  const catMeta = getCategoryMeta(article.category);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -87,6 +94,11 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
           articleId={article.id}
           slug={article.slug}
           title={article.title}
+          categoryLabel={catMeta.label}
+          categoryAccentHex={catMeta.accentHex}
+          coverImage={article.coverImage}
+          senderName={article.senderName}
+          publishedAtLabel={formatDateTimeId(article.publishedAt, "medium")}
           initialViews={article.viewCount}
           initialShares={article.shareCount}
         />
@@ -107,9 +119,23 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
             aria-label="Video YouTube terkait"
             className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#121212] shadow-[5px_5px_0px_#121212]"
           >
-            <div className="font-mono-nb flex items-center justify-between border-b-[2.5px] border-[#121212] bg-[#FF5CA8] px-3.5 py-2 text-xs font-bold text-[#121212]">
+            <div className="font-mono-nb flex flex-wrap items-center justify-between gap-2 border-b-[2.5px] border-[#121212] bg-[#FF5CA8] px-3.5 py-2 text-xs font-bold text-[#121212]">
               <span>▶ VIDEO LIPUTAN YOUTUBE</span>
-              <span>EMBED AMAN (NO-COOKIE)</span>
+              {youtubeChannel?.channelUrl ? (
+                <a
+                  href={youtubeChannel.channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="truncate rounded-md border-2 border-[#121212] bg-[#FFFDF7] px-2 py-0.5 text-[11px] hover:bg-[#FFC837]"
+                >
+                  KANAL: {youtubeChannel.channelName.toUpperCase()} ↗
+                </a>
+              ) : (
+                <span className="truncate rounded-md border-2 border-[#121212] bg-[#FFFDF7] px-2 py-0.5 text-[11px]">
+                  KANAL:{" "}
+                  {(youtubeChannel?.channelName ?? "YOUTUBE").toUpperCase()}
+                </span>
+              )}
             </div>
             <div className="aspect-video w-full">
               <iframe
