@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArticleShareBar } from "@/components/ArticleShareBar";
 import { AuthorSocialBadge } from "@/components/AuthorSocialBadge";
 import { getCategoryMeta } from "@/lib/article-meta";
-import { formatDateTimeId } from "@/lib/format";
+import { formatDateTimeId, stripHtmlTags } from "@/lib/format";
 import {
   fetchYouTubeChannelInfo,
   getYouTubeEmbedUrl,
@@ -28,8 +28,32 @@ export async function generateMetadata({
     return { title: "Berita Tidak Ditemukan | WARTA GARDU" };
   }
 
+  const plainText = stripHtmlTags(article.content);
+  const description =
+    plainText.length > 160 ? `${plainText.slice(0, 157)}...` : plainText;
+  const ogImages = article.coverImage
+    ? [{ url: article.coverImage, alt: article.title }]
+    : undefined;
+
   return {
     title: `${article.title} | WARTA GARDU`,
+    description,
+    openGraph: {
+      type: "article",
+      siteName: "WARTA GARDU",
+      title: article.title,
+      description,
+      url: `/berita/${article.slug}`,
+      publishedTime: article.publishedAt?.toISOString(),
+      authors: [article.senderName],
+      ...(ogImages ? { images: ogImages } : {}),
+    },
+    twitter: {
+      card: article.coverImage ? "summary_large_image" : "summary",
+      title: article.title,
+      description,
+      ...(article.coverImage ? { images: [article.coverImage] } : {}),
+    },
   };
 }
 

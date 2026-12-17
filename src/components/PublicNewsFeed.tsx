@@ -53,7 +53,6 @@ export function PublicNewsFeed({
     ArticleCategoryValue | "ALL"
   >(initialCategory);
   const [query, setQuery] = useState("");
-  const [selectedDate, setSelectedDate] = useState("");
   const [activeArticle, setActiveArticle] =
     useState<PublicArticleCardItem | null>(null);
   const [liveStats, setLiveStats] = useState<
@@ -110,9 +109,6 @@ export function PublicNewsFeed({
       if (selectedCategory !== "ALL" && a.category !== selectedCategory) {
         return false;
       }
-      if (selectedDate && a.publishedAtIso !== selectedDate) {
-        return false;
-      }
       if (!q) return true;
       return (
         a.title.toLowerCase().includes(q) ||
@@ -123,13 +119,10 @@ export function PublicNewsFeed({
         (a.publishedAtSearchText ?? "").includes(q)
       );
     });
-  }, [articles, selectedCategory, selectedDate, query]);
+  }, [articles, selectedCategory, query]);
 
   const usePlacementHero =
-    selectedCategory === "ALL" &&
-    !query.trim() &&
-    !selectedDate &&
-    filtered.length > 0;
+    selectedCategory === "ALL" && !query.trim() && filtered.length > 0;
 
   const adSlot1 = useMemo(
     () => activeAds.find((ad) => ad.slot === "HERO_AD_1") ?? null,
@@ -250,52 +243,27 @@ export function PublicNewsFeed({
           ))}
         </div>
 
-        <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center md:w-auto">
-          <div className="nb-search-pill w-full sm:flex-1 md:w-64">
-            <span className="mr-2 text-sm" aria-hidden="true">
-              🔍
-            </span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Cari judul, penulis, tanggal..."
-              aria-label="Cari berita berdasarkan judul, penulis, atau tanggal"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="font-mono-nb ml-1 cursor-pointer text-xs font-bold text-[#121212]"
-                aria-label="Hapus pencarian"
-              >
-                ✕
-              </button>
-            )}
-          </div>
-
-          <div className="nb-search-pill w-full sm:w-auto">
-            <span className="mr-1.5 text-sm" aria-hidden="true">
-              📅
-            </span>
-            <input
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              aria-label="Filter tanggal terbit berita"
-              className="font-mono-nb min-w-[132px] cursor-pointer text-xs font-bold"
-            />
-            {selectedDate && (
-              <button
-                type="button"
-                onClick={() => setSelectedDate("")}
-                className="font-mono-nb ml-1 cursor-pointer text-xs font-bold text-[#121212]"
-                aria-label="Hapus filter tanggal"
-              >
-                ✕
-              </button>
-            )}
-          </div>
+        <div className="nb-search-pill w-full md:max-w-xs">
+          <span className="mr-2 text-sm" aria-hidden="true">
+            🔍
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari judul, penulis, tanggal..."
+            aria-label="Cari berita berdasarkan judul, penulis, atau tanggal"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="font-mono-nb ml-1 cursor-pointer text-xs font-bold text-[#121212]"
+              aria-label="Hapus pencarian"
+            >
+              ✕
+            </button>
+          )}
         </div>
       </div>
 
@@ -322,7 +290,6 @@ export function PublicNewsFeed({
               onClick={() => {
                 setSelectedCategory("ALL");
                 setQuery("");
-                setSelectedDate("");
               }}
               className="nb-btn nb-btn-amber"
             >
@@ -539,9 +506,7 @@ export function PublicNewsFeed({
                 <h2 className="nb-section-title">
                   {query.trim()
                     ? `HASIL PENCARIAN: "${query.trim().toUpperCase()}"`
-                    : selectedDate
-                      ? `BERITA TANGGAL ${selectedDate}`
-                      : activeCategoryLabel}
+                    : activeCategoryLabel}
                 </h2>
                 <span className="font-mono-nb text-xs font-bold">
                   {filtered.length} BERITA TERPUBLIKASI

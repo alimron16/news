@@ -6,12 +6,12 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 
 ### Added
 - **Sub-menu Kategori Accordion di Sidebar Publik (`PublicHeader.tsx`):** Menambahkan item **Kategori Berita** yang dapat dibuka/tutup (expand/collapse) di Cyan Side Drawer berisi daftar seluruh rubrik (`Semua Kategori` + 6 kategori dengan dot warna) serta sinkronisasi state query `/?kategori=...` di `PublicNewsFeed.tsx`.
-- **Share Card Generator untuk IG Story, TikTok Story, IG Feed, & TikTok Post (`src/lib/share-card.ts` & `ArticleShareBar.tsx`):**
-  - Menambahkan modal bagikan dengan auto-generate kartu visual PNG HD bergaya Neo-Brutalist WARTA GARDU via HTML5 Canvas untuk format **Story (9:16 — 1080×1920)** dan **Post Feed (4:5 — 1080×1350)**.
-  - Mendukung Web Share API Level 2 (`navigator.share({ files })`) agar di HP gambar langsung terkirim ke aplikasi Instagram/TikTok, plus fallback otomatis unduh PNG + salin caption & link di desktop.
-- **Pencarian Tanggal Berita & Filter Date Picker (`PublicNewsFeed.tsx`, `src/lib/format.ts`, `src/app/(public)/page.tsx`):**
+- **Menu Bagikan 1-Klik Ringkas + Open Graph Card Preview (`ArticleShareBar.tsx`, `src/lib/share-card.ts`, `src/app/layout.tsx`, `src/app/(public)/berita/[slug]/page.tsx`):**
+  - Menyederhanakan fitur bagikan menjadi menu popover ringkas 1-klik (`WhatsApp / Status`, `Salin Link`, `IG / TikTok Story 9:16`, `IG / TikTok Post 4:5`, dan `Lainnya`).
+  - Menambahkan metadata **Open Graph (`og:title`, `og:description`, `og:image`)** & **Twitter Card (`summary_large_image`)** lengkap dengan `metadataBase` agar setiap link berita yang dibagikan ke WhatsApp, WA Status, X, Facebook, Telegram, atau Threads otomatis menampilkan kartu preview bergambar yang dapat diklik langsung ke artikel.
+  - Untuk `IG / TikTok Story` & `Post`, 1 klik langsung men-generate kartu PNG HD (Canvas) + otomatis menyalin link/caption dan mengirim file via Web Share API Level 2 (atau fallback unduh PNG di desktop).
+- **Pencarian Tanggal Berita (`PublicNewsFeed.tsx`, `src/lib/format.ts`, `src/app/(public)/page.tsx`):**
   - Kotak pencarian kini mencocokkan judul, cuplikan, penulis, serta tanggal terbit berita (format Indonesia seperti `17 Des`, `Desember`, `2026`, `17/12/2026`, `2026-12-17`).
-  - Menambahkan input **Filter Tanggal (`<input type="date">`)** dengan tombol reset cepat di sebelah kotak pencarian.
 - **Nama Kanal YouTube Otomatis via oEmbed (`src/lib/security/youtube.ts`):**
   - Menambahkan `fetchYouTubeChannelInfo`, `parseYouTubeOEmbedResponse`, dan `sanitizeYouTubeChannelUrl` (SSRF-safe: hanya memanggil endpoint resmi `https://www.youtube.com/oembed` dengan 11-char video ID tervalidasi, cache 24 jam, dan validasi ketat `author_url` HTTPS YouTube) beserta unit test di `src/lib/security/__tests__/youtube.test.ts`.
   - Mengganti label `EMBED AMAN (NO-COOKIE)` pada header video YouTube di Popup Berita & halaman `/berita/[slug]` dengan nama kanal pemilik video YouTube (dapat diklik ke channel-nya).

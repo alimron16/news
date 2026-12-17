@@ -37,15 +37,11 @@ export function ArticleShareBar({
 }: ArticleShareBarProps) {
   const [views, setViews] = useState(initialViews);
   const [shares, setShares] = useState(initialShares);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedFormat, setSelectedFormat] =
-    useState<ShareCardFormat>("STORY");
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [cardBlob, setCardBlob] = useState<Blob | null>(null);
-  const [cardFilename, setCardFilename] = useState("warta-gardu-share.png");
-  const [generating, setGenerating] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [busyFormat, setBusyFormat] = useState<ShareCardFormat | null>(null);
+  const [statusLabel, setStatusLabel] = useState<string | null>(null);
   const trackedRef = useRef<string | null>(null);
+  const menuContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     setViews(initialViews);
@@ -76,21 +72,44 @@ export function ArticleShareBar({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articleId, trackViewOnMount]);
 
+  // Close popover on outside click or Escape (without closing parent reader modal)
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function onPointerDown(e: MouseEvent) {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [menuOpen]);
+
   function getArticleUrl(): string {
     if (typeof window === "undefined") return `/berita/${slug}`;
     return `${window.location.origin}/berita/${slug}`;
   }
 
-  function getShareCaption(): string {
-    const url = getArticleUrl();
-    return `${title}\n\nBaca selengkapnya di WARTA GARDU:\n${url}`;
-  }
-
-  function showTempFeedback(msg: string) {
-    setFeedback(msg);
+  function showStatus(msg: string) {
+    setStatusLabel(msg);
     setTimeout(() => {
-      setFeedback((prev) => (prev === msg ? null : prev));
-    }, 3000);
+      setStatusLabel((prev) => (prev === msg ? null : prev));
+    }, 2600);
   }
 
   function recordShare() {
@@ -107,57 +126,6 @@ export function ArticleShareBar({
     });
   }
 
-  // Generate preview image whenever share modal is open or format changes
-  useEffect(() => {
-    if (!modalOpen) return;
-    let cancelled = false;
-    setGenerating(true);
-
-    generateShareCardBlob({
-      title,
-      categoryLabel,
-      categoryAccentHex,
-      senderName,
-      publishedAtLabel,
-      coverImageUrl: coverImage,
-      articleUrl: getArticleUrl(),
-      format: selectedFormat,
-    })
-      .then((res) => {
-        if (cancelled) return;
-        setCardBlob(res.blob);
-        setPreviewUrl(res.dataUrl);
-        setCardFilename(res.filename);
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setPreviewUrl(null);
-          setCardBlob(null);
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setGenerating(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modalOpen, selectedFormat, articleId, title, coverImage]);
-
-  // Close share modal on Escape without bubbling to parent reader modal
-  useEffect(() => {
-    if (!modalOpen) return;
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        setModalOpen(false);
-      }
-    }
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [modalOpen]);
-
   function triggerDownload(blob: Blob, filename: string) {
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -169,29 +137,64 @@ export function ArticleShareBar({
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
   }
 
-  async function handleShareVisualToSocial() {
-    if (!cardBlob) return;
+  function handleShareWhatsApp() {
+    const url = getArticleUrl();
+    const text = `${title}\n${url}`;
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    recordShare();
+    setMenuOpen(false);
+  }
 
-    const caption = getShareCaption();
-    const file = new File([cardBlob], cardFilename, { type: "image/png" });
+  async function handleCopyLink() {
+    const url = getArticleUrl();
+    try {
+      await navigator.clipboard?.writeText(url);
+      recordShare();
+      showStatus("✓ LINK DISALIN");
+    } catch {
+      showStatus("GAGAL SALIN");
+    }
+    setMenuOpen(false);
+  }
 
-    // Best-effort copy caption + link so user can paste immediately in IG/TikTok
+  async function handleOneClickVisualShare(format: ShareCardFormat) {
+    if (busyFormat) return;
+    setBusyFormat(format);
+
+    const url = getArticleUrl();
+    const caption =
+      format === "STORY"
+        ? url
+        : `${title}\n\nBaca selengkapnya di WARTA GARDU:\n${url}`;
+
+    // Best-effort auto-copy link/caption so user can paste immediately into IG Link Sticker / caption
     try {
       await navigator.clipboard?.writeText(caption);
     } catch {
-      // Clipboard may require direct gesture or HTTPS
+      // Non-blocking
     }
 
-    // Web Share API Level 2 (mobile Android/iOS -> Instagram Stories, IG Feed, TikTok)
-    if (
-      typeof navigator !== "undefined" &&
-      typeof navigator.share === "function"
-    ) {
-      const canShareFiles =
-        typeof navigator.canShare === "function" &&
-        navigator.canShare({ files: [file] });
+    try {
+      const { blob, filename } = await generateShareCardBlob({
+        title,
+        categoryLabel,
+        categoryAccentHex,
+        senderName,
+        publishedAtLabel,
+        coverImageUrl: coverImage,
+        articleUrl: url,
+        format,
+      });
 
-      if (canShareFiles) {
+      const file = new File([blob], filename, { type: "image/png" });
+
+      if (
+        typeof navigator !== "undefined" &&
+        typeof navigator.share === "function" &&
+        typeof navigator.canShare === "function" &&
+        navigator.canShare({ files: [file] })
+      ) {
         try {
           await navigator.share({
             files: [file],
@@ -199,7 +202,10 @@ export function ArticleShareBar({
             text: caption,
           });
           recordShare();
-          showTempFeedback("✓ BERHASIL DIBAGIKAN!");
+          showStatus(
+            format === "STORY" ? "✓ STORY DIBAGIKAN" : "✓ POST DIBAGIKAN"
+          );
+          setMenuOpen(false);
           return;
         } catch (error) {
           if (error instanceof DOMException && error.name === "AbortError") {
@@ -207,34 +213,24 @@ export function ArticleShareBar({
           }
         }
       }
-    }
 
-    // Fallback (desktop / browser without file share): download PNG + copy caption
-    triggerDownload(cardBlob, cardFilename);
-    recordShare();
-    showTempFeedback(
-      "✓ GAMBAR DIUNDUH & CAPTION DISALIN — SIAP UPLOAD KE IG / TIKTOK!"
-    );
-  }
-
-  async function handleDownloadOnly() {
-    if (!cardBlob) return;
-    triggerDownload(cardBlob, cardFilename);
-    recordShare();
-    showTempFeedback("✓ GAMBAR PNG BERHASIL DIUNDUH!");
-  }
-
-  async function handleCopyCaptionAndLink() {
-    try {
-      await navigator.clipboard?.writeText(getShareCaption());
+      // Desktop / unsupported browser fallback: instant PNG download + link already copied
+      triggerDownload(blob, filename);
       recordShare();
-      showTempFeedback("✓ LINK & CAPTION BERHASIL DISALIN!");
+      showStatus(
+        format === "STORY"
+          ? "✓ STORY DIUNDUH + LINK DISALIN"
+          : "✓ POST DIUNDUH + CAPTION DISALIN"
+      );
+      setMenuOpen(false);
     } catch {
-      showTempFeedback("Gagal menyalin otomatis. Salin URL dari browser.");
+      showStatus("GAGAL BUAT GAMBAR");
+    } finally {
+      setBusyFormat(null);
     }
   }
 
-  async function handleNativeLinkShare() {
+  async function handleNativeShare() {
     const url = getArticleUrl();
     if (
       typeof navigator !== "undefined" &&
@@ -243,6 +239,7 @@ export function ArticleShareBar({
       try {
         await navigator.share({ title, url });
         recordShare();
+        setMenuOpen(false);
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") {
@@ -250,185 +247,105 @@ export function ArticleShareBar({
         }
       }
     }
-    await handleCopyCaptionAndLink();
+    await handleCopyLink();
   }
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-[2.5px] border-[#121212] bg-[#F6F1E3] p-3.5">
-        {/* Stats Counter */}
-        <div className="font-mono-nb flex flex-wrap items-center gap-2 text-xs font-bold text-[#121212]">
-          <span className="rounded-lg border-2 border-[#121212] bg-[#FFFDF7] px-2.5 py-1">
-            👁 {views.toLocaleString("id-ID")} DILIHAT
-          </span>
-          <span className="rounded-lg border-2 border-[#121212] bg-[#FFC837] px-2.5 py-1">
-            ↗ {shares.toLocaleString("id-ID")} DIBAGIKAN
-          </span>
-        </div>
-
-        {/* Share Trigger Button */}
-        <button
-          type="button"
-          onClick={() => setModalOpen(true)}
-          className="nb-btn nb-btn-lime min-h-[36px] px-4 py-1.5 text-xs"
-        >
-          <span>↗ BAGIKAN (IG / TIKTOK / LINK)</span>
-        </button>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-[2.5px] border-[#121212] bg-[#F6F1E3] p-3.5">
+      {/* Stats Counter */}
+      <div className="font-mono-nb flex flex-wrap items-center gap-2 text-xs font-bold text-[#121212]">
+        <span className="rounded-lg border-2 border-[#121212] bg-[#FFFDF7] px-2.5 py-1">
+          👁 {views.toLocaleString("id-ID")} DILIHAT
+        </span>
+        <span className="rounded-lg border-2 border-[#121212] bg-[#FFC837] px-2.5 py-1">
+          ↗ {shares.toLocaleString("id-ID")} DIBAGIKAN
+        </span>
       </div>
 
-      {/* Social Share Card Modal */}
-      {modalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Bagikan berita ke media sosial"
-          onClick={(e) => {
-            e.stopPropagation();
-            setModalOpen(false);
-          }}
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-[#121212]/75 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      {/* Compact 1-Click Share Trigger & Popover */}
+      <div ref={menuContainerRef} className="relative">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          className="nb-btn nb-btn-lime min-h-[36px] px-4 py-1.5 text-xs"
         >
+          <span>{statusLabel ?? "↗ BAGIKAN"}</span>
+        </button>
+
+        {menuOpen && (
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border-t-[3px] border-[#121212] bg-[#FFFDF7] sm:rounded-2xl sm:border-[3px] sm:shadow-[8px_8px_0px_#121212]"
+            role="menu"
+            aria-label="Pilihan bagikan berita"
+            className="absolute right-0 z-30 mt-2 w-60 rounded-xl border-[2.5px] border-[#121212] bg-[#FFFDF7] p-2 shadow-[5px_5px_0px_#121212]"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between gap-2 border-b-[3px] border-[#121212] bg-[#2CEAA3] px-4 py-3">
-              <div className="font-mono-nb text-xs font-bold text-[#121212] sm:text-sm">
-                ↗ BAGIKAN KE IG STORY, TIKTOK &amp; FEED
-              </div>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="nb-btn nb-btn-pink px-3 py-1 text-xs"
-              >
-                TUTUP [X]
-              </button>
-            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleShareWhatsApp}
+              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#B8F227]"
+            >
+              <span>💬 WhatsApp / Status</span>
+              <span className="font-mono-nb text-[10px] opacity-70">LINK</span>
+            </button>
 
-            {/* Body */}
-            <div className="space-y-4 overflow-y-auto p-4 sm:p-5">
-              {/* Format Switcher */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedFormat("STORY")}
-                  className={`cursor-pointer rounded-xl border-[2.5px] border-[#121212] p-3 text-left transition ${
-                    selectedFormat === "STORY"
-                      ? "bg-[#FFC837] shadow-[3px_3px_0px_#121212]"
-                      : "bg-[#F6F1E3] hover:bg-[#FFFDF7]"
-                  }`}
-                >
-                  <div className="font-mono-nb text-xs font-black text-[#121212]">
-                    STORY (9:16)
-                  </div>
-                  <div className="mt-0.5 text-[11px] font-medium text-neutral-700">
-                    IG Story &amp; TikTok Story (1080×1920)
-                  </div>
-                </button>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleCopyLink}
+              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#FFC837]"
+            >
+              <span>🔗 Salin Link</span>
+              <span className="font-mono-nb text-[10px] opacity-70">COPY</span>
+            </button>
 
-                <button
-                  type="button"
-                  onClick={() => setSelectedFormat("FEED")}
-                  className={`cursor-pointer rounded-xl border-[2.5px] border-[#121212] p-3 text-left transition ${
-                    selectedFormat === "FEED"
-                      ? "bg-[#FFC837] shadow-[3px_3px_0px_#121212]"
-                      : "bg-[#F6F1E3] hover:bg-[#FFFDF7]"
-                  }`}
-                >
-                  <div className="font-mono-nb text-xs font-black text-[#121212]">
-                    POST FEED (4:5)
-                  </div>
-                  <div className="mt-0.5 text-[11px] font-medium text-neutral-700">
-                    IG Feed &amp; TikTok Post (1080×1350)
-                  </div>
-                </button>
-              </div>
+            <div className="my-1 border-t-2 border-dashed border-[#121212]/25" />
 
-              {/* Preview Box */}
-              <div className="flex flex-col items-center justify-center rounded-xl border-[2.5px] border-[#121212] bg-[#F6F1E3] p-4">
-                {generating ? (
-                  <div className="font-mono-nb py-16 text-xs font-bold text-neutral-700">
-                    MENYIAPKAN KARTU VISUAL HD...
-                  </div>
-                ) : previewUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={previewUrl}
-                    alt={`Preview kartu ${selectedFormat}`}
-                    className={`rounded-lg border-[2.5px] border-[#121212] shadow-[4px_4px_0px_#121212] ${
-                      selectedFormat === "STORY"
-                        ? "max-h-[340px] w-auto"
-                        : "max-h-[320px] w-auto"
-                    }`}
-                  />
-                ) : (
-                  <div className="font-mono-nb py-12 text-xs font-bold text-red-700">
-                    Gagal memuat preview kartu. Kamu tetap bisa salin link.
-                  </div>
-                )}
-              </div>
+            <button
+              type="button"
+              role="menuitem"
+              disabled={busyFormat !== null}
+              onClick={() => handleOneClickVisualShare("STORY")}
+              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#FF85B3] disabled:opacity-50"
+            >
+              <span>
+                {busyFormat === "STORY"
+                  ? "⏳ Menyiapkan Story..."
+                  : "📱 IG / TikTok Story"}
+              </span>
+              <span className="font-mono-nb text-[10px] opacity-70">9:16</span>
+            </button>
 
-              {feedback && (
-                <div className="font-mono-nb rounded-xl border-2 border-[#121212] bg-[#B8F227] px-3.5 py-2 text-center text-xs font-bold text-[#121212]">
-                  {feedback}
-                </div>
-              )}
+            <button
+              type="button"
+              role="menuitem"
+              disabled={busyFormat !== null}
+              onClick={() => handleOneClickVisualShare("FEED")}
+              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#2CEAA3] disabled:opacity-50"
+            >
+              <span>
+                {busyFormat === "FEED"
+                  ? "⏳ Menyiapkan Post..."
+                  : "🖼️ IG / TikTok Post"}
+              </span>
+              <span className="font-mono-nb text-[10px] opacity-70">4:5</span>
+            </button>
 
-              {/* Primary Social Share Actions */}
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                <button
-                  type="button"
-                  disabled={generating || !cardBlob}
-                  onClick={handleShareVisualToSocial}
-                  className="nb-btn nb-btn-pink w-full justify-center py-2.5 text-xs disabled:opacity-50"
-                >
-                  <span>
-                    📲 BAGIKAN KE{" "}
-                    {selectedFormat === "STORY"
-                      ? "IG / TIKTOK STORY"
-                      : "IG / TIKTOK FEED"}
-                  </span>
-                </button>
+            <div className="my-1 border-t-2 border-dashed border-[#121212]/25" />
 
-                <button
-                  type="button"
-                  disabled={generating || !cardBlob}
-                  onClick={handleDownloadOnly}
-                  className="nb-btn nb-btn-amber w-full justify-center py-2.5 text-xs disabled:opacity-50"
-                >
-                  <span>⬇ UNDUH GAMBAR PNG</span>
-                </button>
-              </div>
-
-              {/* Secondary Link Actions */}
-              <div className="grid grid-cols-2 gap-2.5 border-t-2 border-dashed border-[#121212] pt-3">
-                <button
-                  type="button"
-                  onClick={handleCopyCaptionAndLink}
-                  className="nb-btn nb-btn-card w-full justify-center py-2 text-xs"
-                >
-                  <span>📋 SALIN LINK &amp; CAPTION</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNativeLinkShare}
-                  className="nb-btn nb-btn-lime w-full justify-center py-2 text-xs"
-                >
-                  <span>↗ BAGIKAN LINK (WA / LAINNYA)</span>
-                </button>
-              </div>
-
-              <p className="font-mono-nb text-[11px] leading-relaxed text-neutral-700">
-                Tip: Di HP, klik <strong>Bagikan ke IG / TikTok</strong> untuk
-                langsung mengirim gambar ke aplikasi Instagram/TikTok (caption
-                &amp; link otomatis tersalin untuk ditempel di stiker link /
-                caption).
-              </p>
-            </div>
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleNativeShare}
+              className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#F6F1E3]"
+            >
+              <span>↗ Lainnya (X / Telegram)</span>
+              <span className="font-mono-nb text-[10px] opacity-70">APP</span>
+            </button>
           </div>
-        </div>
-      )}
-    </>
+        )}
+      </div>
+    </div>
   );
 }

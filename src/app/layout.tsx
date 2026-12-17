@@ -23,10 +23,23 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+function resolveMetadataBase(): URL {
+  const raw = process.env.AUTH_URL?.trim();
+  if (raw) {
+    try {
+      return new URL(raw);
+    } catch {
+      // Fallback to localhost if AUTH_URL is malformed
+    }
+  }
+  return new URL("http://localhost:3000");
+}
+
 export const metadata: Metadata = {
+  metadataBase: resolveMetadataBase(),
   title: "WARTA GARDU — Portal Berita Anti-Kaku",
   description:
-    "Portal berita publik dengan moderasi multi-admin dan arsitektur keamanan berlapis.",
+    "Portal berita warga dan redaksi independen yang menyajikan kabar aktual, terverifikasi, dan anti-kaku setiap hari.",
 };
 
 export default function RootLayout({
