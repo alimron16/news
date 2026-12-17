@@ -51,7 +51,6 @@ export function PublicNewsFeed({
   const [query, setQuery] = useState("");
   const [activeArticle, setActiveArticle] =
     useState<PublicArticleCardItem | null>(null);
-  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [liveStats, setLiveStats] = useState<
     Record<string, { viewCount: number; shareCount: number }>
   >({});
@@ -83,14 +82,6 @@ export function PublicNewsFeed({
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [activeArticle]);
-
-  function handleCopyShareLink(slug: string) {
-    const shareUrl = `${window.location.origin}/berita/${slug}`;
-    navigator.clipboard?.writeText(shareUrl).then(() => {
-      setCopiedSlug(slug);
-      setTimeout(() => setCopiedSlug(null), 2000);
-    });
-  }
 
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { ALL: articles.length };
@@ -602,15 +593,8 @@ export function PublicNewsFeed({
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => handleCopyShareLink(activeArticle.slug)}
-                  className="nb-btn nb-btn-card px-2.5 py-1 text-xs sm:px-3"
-                >
-                  {copiedSlug === activeArticle.slug ? "✓ DISALIN" : "SALIN LINK"}
-                </button>
-                <button
-                  type="button"
                   onClick={() => setActiveArticle(null)}
-                  className="nb-btn nb-btn-pink px-2.5 py-1 text-xs sm:px-3"
+                  className="nb-btn nb-btn-pink px-3 py-1 text-xs"
                 >
                   TUTUP [X]
                 </button>

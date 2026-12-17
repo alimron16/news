@@ -45,6 +45,7 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 - Memperbaiki `prisma/seed.ts` agar menjalankan ulang `npm run db:seed` otomatis mengisi `youtubeUrl` pada artikel seeder yang sudah ada, serta menambahkan contoh embed video YouTube ke 3 artikel `PUBLISHED` (`HERO_MAIN`, `HERO_SIDE`, dan `FEED`).
 
 ### Changed
+- Menyederhanakan tombol bagikan berita di `ArticleShareBar.tsx` menjadi 1 tombol **`↗ BAGIKAN`** berbasis native Web Share API (`navigator.share`, dengan fallback salin link otomatis di desktop yang belum mendukung) dan menghapus tombol `SALIN LINK` duplikat di header Reader Modal (`PublicNewsFeed.tsx`).
 - **Mobile-First Responsive Redesign (Multi-Device):**
   - Menambahkan utility `.nb-scroll-chips` (horizontal swipeable chip strip di mobile), touch target minimal 38–42px, input font `16px` di mobile (mencegah auto-zoom iOS Safari), dan hard-shadow adaptif di `src/app/globals.css`.
   - Merapikan `PublicHeader.tsx` & `AdminNav.tsx` agar tetap satu baris rapi di layar 360px–430px dengan drawer responsif hingga breakpoint `lg`.
