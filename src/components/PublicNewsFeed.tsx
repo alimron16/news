@@ -1,0 +1,647 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { AdSlotCard } from "@/components/AdSlotCard";
+import {
+  ARTICLE_CATEGORIES,
+  getCategoryMeta,
+  type ArticleCategoryValue,
+  type ArticlePlacementValue,
+} from "@/lib/article-meta";
+import type { AdBannerDTO } from "@/repositories/ad.repository";
+
+export interface PublicArticleCardItem {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  coverImage: string | null;
+  youtubeEmbedUrl: string | null;
+  hasVideo?: boolean;
+  category: ArticleCategoryValue;
+  placement: ArticlePlacementValue;
+  senderName: string;
+  publishedAtLabel: string;
+  publishedAtFullLabel: string;
+}
+
+interface PublicNewsFeedProps {
+  articles: PublicArticleCardItem[];
+  activeAds?: AdBannerDTO[];
+  initialCategory?: ArticleCategoryValue | "ALL";
+}
+
+export function PublicNewsFeed({
+  articles,
+  activeAds = [],
+  initialCategory = "ALL",
+}: PublicNewsFeedProps) {
+  const [selectedCategory, setSelectedCategory] = useState<
+    ArticleCategoryValue | "ALL"
+  >(initialCategory);
+  const [query, setQuery] = useState("");
+  const [activeArticle, setActiveArticle] =
+    useState<PublicArticleCardItem | null>(null);
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!activeArticle) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setActiveArticle(null);
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [activeArticle]);
+
+  function handleCopyShareLink(slug: string) {
+    const shareUrl = `${window.location.origin}/berita/${slug}`;
+    navigator.clipboard?.writeText(shareUrl).then(() => {
+      setCopiedSlug(slug);
+      setTimeout(() => setCopiedSlug(null), 2000);
+    });
+  }
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { ALL: articles.length };
+    for (const cat of ARTICLE_CATEGORIES) {
+      counts[cat.value] = 0;
+    }
+    for (const article of articles) {
+      counts[article.category] = (counts[article.category] ?? 0) + 1;
+    }
+    return counts;
+  }, [articles]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return articles.filter((a) => {
+      if (selectedCategory !== "ALL" && a.category !== selectedCategory) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        a.title.toLowerCase().includes(q) ||
+        a.excerpt.toLowerCase().includes(q) ||
+        a.senderName.toLowerCase().includes(q)
+      );
+    });
+  }, [articles, selectedCategory, query]);
+
+  const usePlacementHero =
+    selectedCategory === "ALL" && !query.trim() && filtered.length > 0;
+
+  const adSlot1 = useMemo(
+    () => activeAds.find((ad) => ad.slot === "HERO_AD_1") ?? null,
+    [activeAds]
+  );
+  const adSlot2 = useMemo(
+    () => activeAds.find((ad) => ad.slot === "HERO_AD_2") ?? null,
+    [activeAds]
+  );
+
+  const sideArticleSlotsNeeded = (adSlot1 ? 0 : 1) + (adSlot2 ? 0 : 1);
+
+  const { heroMain, heroSide, gridArticles } = useMemo(() => {
+    if (!usePlacementHero) {
+      return {
+        heroMain: null as PublicArticleCardItem | null,
+        heroSide: [] as PublicArticleCardItem[],
+        gridArticles: filtered,
+      };
+    }
+
+    const usedIds = new Set<string>();
+
+    const main =
+      filtered.find((a) => a.placement === "HERO_MAIN") ?? filtered[0] ?? null;
+    if (main) usedIds.add(main.id);
+
+    const side: PublicArticleCardItem[] = [];
+    if (sideArticleSlotsNeeded > 0) {
+      const explicitSide = filtered
+        .filter((a) => !usedIds.has(a.id) && a.placement === "HERO_SIDE")
+        .slice(0, sideArticleSlotsNeeded);
+      for (const item of explicitSide) {
+        usedIds.add(item.id);
+        side.push(item);
+      }
+
+      if (side.length < sideArticleSlotsNeeded) {
+        const fillers = filtered
+          .filter((a) => !usedIds.has(a.id))
+          .slice(0, sideArticleSlotsNeeded - side.length);
+        for (const item of fillers) {
+          usedIds.add(item.id);
+          side.push(item);
+        }
+      }
+    }
+
+    const rest = filtered.filter((a) => !usedIds.has(a.id));
+
+    return { heroMain: main, heroSide: side, gridArticles: rest };
+  }, [filtered, usePlacementHero, sideArticleSlotsNeeded]);
+
+  const activeCategoryLabel =
+    selectedCategory === "ALL"
+      ? "SEMUA KABAR GARDU"
+      : `RUBRIK ${getCategoryMeta(selectedCategory).label.toUpperCase()}`;
+
+  return (
+    <div className="space-y-8">
+      {/* Quick Category Chips + Search */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory("ALL")}
+            className={`nb-chip cursor-pointer ${
+              selectedCategory === "ALL" ? "nb-chip-active" : ""
+            }`}
+          >
+            <span>SEMUA</span>
+            <span className="rounded-full bg-[#121212] px-1.5 py-0.5 text-[10px] text-[#FFFDF7]">
+              {categoryCounts.ALL}
+            </span>
+          </button>
+
+          {ARTICLE_CATEGORIES.map((cat) => (
+            <button
+              key={cat.value}
+              type="button"
+              onClick={() => setSelectedCategory(cat.value)}
+              className={`nb-chip cursor-pointer ${
+                selectedCategory === cat.value ? "nb-chip-active" : ""
+              }`}
+            >
+              <span>{cat.label.toUpperCase()}</span>
+              <span className="rounded-full bg-[#121212] px-1.5 py-0.5 text-[10px] text-[#FFFDF7]">
+                {categoryCounts[cat.value] ?? 0}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="nb-search-pill w-full max-w-xs">
+          <span className="mr-2 text-sm" aria-hidden="true">
+            🔍
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Cari judul atau penulis..."
+            aria-label="Cari berita"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="font-mono-nb ml-1 cursor-pointer text-xs font-bold text-[#121212]"
+              aria-label="Hapus pencarian"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Empty State */}
+      {filtered.length === 0 ? (
+        <div className="nb-card p-10 text-center">
+          <div className="font-display mb-2 text-2xl font-black">
+            {articles.length === 0
+              ? "Belum Ada Berita Terpublikasi"
+              : "Berita Tidak Ditemukan"}
+          </div>
+          <p className="mx-auto mb-5 max-w-md text-sm text-neutral-700">
+            {articles.length === 0
+              ? "Jadilah yang pertama mengirim berita ke meja redaksi WARTA GARDU."
+              : "Tidak ada berita pada kategori atau kata kunci yang dipilih."}
+          </p>
+          {articles.length === 0 ? (
+            <Link href="/kirim-berita" className="nb-btn nb-btn-lime">
+              ＋ KIRIM BERITA PERTAMA →
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory("ALL");
+                setQuery("");
+              }}
+              className="nb-btn nb-btn-amber"
+            >
+              TAMPILKAN SEMUA BERITA
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Hero Spotlight Grid (1.5fr 1fr) */}
+          {heroMain && (
+            <section
+              aria-label="Sorotan utama"
+              className="grid gap-6 lg:grid-cols-[1.5fr_1fr]"
+            >
+              {/* Main Amber Hero Card (HERO_MAIN) */}
+              <article className="nb-card-hero flex flex-col justify-between p-6">
+                <div>
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`nb-tag ${
+                          getCategoryMeta(heroMain.category).tagBg
+                        }`}
+                      >
+                        {getCategoryMeta(heroMain.category).label}
+                      </span>
+                      <span className="nb-tag bg-[#FFFDF7]">★ SOROTAN UTAMA</span>
+                      {heroMain.hasVideo && (
+                        <span className="nb-tag bg-[#FF5CA8]">▶ VIDEO</span>
+                      )}
+                    </div>
+                    <span className="font-mono-nb text-xs font-bold">
+                      {heroMain.publishedAtLabel}
+                    </span>
+                  </div>
+
+                  <h1 className="font-display mb-3 text-2xl leading-tight font-black sm:text-4xl">
+                    <button
+                      type="button"
+                      onClick={() => setActiveArticle(heroMain)}
+                      className="cursor-pointer text-left hover:underline"
+                    >
+                      {heroMain.title}
+                    </button>
+                  </h1>
+
+                  {heroMain.coverImage && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveArticle(heroMain)}
+                      className="mb-4 block w-full cursor-pointer overflow-hidden rounded-[10px] border-[2.5px] border-[#121212] bg-[#E8E2D2]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={heroMain.coverImage}
+                        alt={heroMain.title}
+                        className="h-56 w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                      />
+                    </button>
+                  )}
+
+                  <p className="mb-4 text-[0.95rem] text-[#1a1a1a]">
+                    {heroMain.excerpt}
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#121212] pt-3">
+                  <span className="font-mono-nb text-xs font-bold">
+                    OLEH: {heroMain.senderName.toUpperCase()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setActiveArticle(heroMain)}
+                    className="nb-btn nb-btn-ink"
+                  >
+                    BACA SELENGKAPNYA →
+                  </button>
+                </div>
+              </article>
+
+              {/* Right Side Stack (Ads if active, otherwise HERO_SIDE articles) */}
+              <div className="flex flex-col gap-5">
+                {(() => {
+                  const slots = [adSlot1, adSlot2];
+                  let sideIdx = 0;
+                  return slots.map((ad, slotIdx) => {
+                    if (ad) {
+                      return <AdSlotCard key={ad.id} ad={ad} />;
+                    }
+                    const item = heroSide[sideIdx++];
+                    if (!item) {
+                      return (
+                        <div
+                          key={`cta-slot-${slotIdx}`}
+                          className="nb-card flex flex-1 flex-col justify-between bg-[#B8F227] p-5"
+                        >
+                          <div>
+                            <span className="nb-tag mb-3 bg-[#FFFDF7]">
+                              RUANG WARGA
+                            </span>
+                            <h2 className="font-display mb-2 text-xl font-black">
+                              Punya Kabar Menarik di Sekitarmu?
+                            </h2>
+                            <p className="mb-4 text-sm font-medium text-[#121212]">
+                              Kirim berita langsung tanpa ribet bikin akun. Tim
+                              redaksi akan memverifikasi dan menayangkannya.
+                            </p>
+                          </div>
+                          <Link
+                            href="/kirim-berita"
+                            className="nb-btn nb-btn-ink w-fit"
+                          >
+                            ＋ KIRIM BERITA SEKARANG →
+                          </Link>
+                        </div>
+                      );
+                    }
+                    const catMeta = getCategoryMeta(item.category);
+                    return (
+                      <article
+                        key={item.id}
+                        className="nb-card nb-card-hover flex flex-1 flex-col justify-between p-5"
+                      >
+                        <div>
+                          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className={`nb-tag ${catMeta.tagBg}`}>
+                                {catMeta.label}
+                              </span>
+                              {item.hasVideo && (
+                                <span className="nb-tag bg-[#FF5CA8]">
+                                  ▶ VIDEO
+                                </span>
+                              )}
+                            </div>
+                            <span className="font-mono-nb text-xs opacity-80">
+                              {item.publishedAtLabel}
+                            </span>
+                          </div>
+                          {item.coverImage && (
+                            <button
+                              type="button"
+                              onClick={() => setActiveArticle(item)}
+                              className="mb-3 block w-full cursor-pointer overflow-hidden rounded-[10px] border-[2.5px] border-[#121212] bg-[#E8E2D2]"
+                            >
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={item.coverImage}
+                                alt={item.title}
+                                className="h-36 w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                              />
+                            </button>
+                          )}
+                          <h2 className="font-display mb-2 text-xl leading-snug font-bold">
+                            <button
+                              type="button"
+                              onClick={() => setActiveArticle(item)}
+                              className="cursor-pointer text-left hover:underline"
+                            >
+                              {item.title}
+                            </button>
+                          </h2>
+                          <p className="mb-3 text-sm text-neutral-700">
+                            {item.excerpt}
+                          </p>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 border-t-2 border-dashed border-[#121212] pt-3">
+                          <span className="font-mono-nb text-xs font-bold">
+                            {item.senderName}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveArticle(item)}
+                            className="nb-btn nb-btn-ink px-3 py-1.5 text-xs"
+                          >
+                            BACA →
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  });
+                })()}
+              </div>
+            </section>
+          )}
+
+          {/* Section Head + 3-Column Feed Grid */}
+          {(gridArticles.length > 0 || !usePlacementHero) && (
+            <section aria-label="Daftar berita">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="nb-section-title">
+                  {query.trim()
+                    ? `HASIL PENCARIAN: "${query.trim().toUpperCase()}"`
+                    : activeCategoryLabel}
+                </h2>
+                <span className="font-mono-nb text-xs font-bold">
+                  {filtered.length} BERITA TERPUBLIKASI
+                </span>
+              </div>
+
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {gridArticles.map((article) => {
+                  const catMeta = getCategoryMeta(article.category);
+                  return (
+                    <article
+                      key={article.id}
+                      className="nb-card nb-card-hover flex flex-col justify-between p-5"
+                    >
+                      <div>
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className={`nb-tag ${catMeta.tagBg}`}>
+                              {catMeta.label}
+                            </span>
+                            {article.hasVideo && (
+                              <span className="nb-tag bg-[#FF5CA8]">▶ VIDEO</span>
+                            )}
+                          </div>
+                          <span className="font-mono-nb text-xs opacity-80">
+                            {article.publishedAtLabel}
+                          </span>
+                        </div>
+
+                        {article.coverImage && (
+                          <button
+                            type="button"
+                            onClick={() => setActiveArticle(article)}
+                            className="mb-3 block w-full cursor-pointer overflow-hidden rounded-[10px] border-[2.5px] border-[#121212] bg-[#E8E2D2]"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={article.coverImage}
+                              alt={article.title}
+                              className="h-44 w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                            />
+                          </button>
+                        )}
+
+                        <h3 className="font-display mb-2 text-lg leading-snug font-bold">
+                          <button
+                            type="button"
+                            onClick={() => setActiveArticle(article)}
+                            className="cursor-pointer text-left hover:underline"
+                          >
+                            {article.title}
+                          </button>
+                        </h3>
+
+                        <p className="mb-4 text-sm text-neutral-700">
+                          {article.excerpt}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 border-t-2 border-dashed border-[#121212] pt-3">
+                        <span className="font-mono-nb truncate text-xs font-bold">
+                          {article.senderName}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveArticle(article)}
+                          className="nb-btn nb-btn-ink shrink-0 px-3 py-1.5 text-xs"
+                        >
+                          BACA →
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      {/* Wide Reader Popup Modal (Neo-Brutalist) */}
+      {activeArticle && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reader-modal-title"
+          onClick={() => setActiveArticle(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#121212]/70 p-2 backdrop-blur-[2px] sm:p-5"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border-[3px] border-[#121212] bg-[#FFFDF7] shadow-[10px_10px_0px_#121212]"
+          >
+            {/* Modal Sticky Top Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#121212] bg-[#FFC837] px-5 py-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`nb-tag ${
+                    getCategoryMeta(activeArticle.category).tagBg
+                  }`}
+                >
+                  {getCategoryMeta(activeArticle.category).label}
+                </span>
+                {activeArticle.hasVideo && (
+                  <span className="nb-tag bg-[#FF5CA8]">▶ VIDEO</span>
+                )}
+                <span className="font-mono-nb hidden text-xs font-bold sm:inline">
+                  {activeArticle.publishedAtFullLabel}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleCopyShareLink(activeArticle.slug)}
+                  className="nb-btn nb-btn-card px-3 py-1 text-xs"
+                >
+                  {copiedSlug === activeArticle.slug
+                    ? "✓ LINK DISALIN"
+                    : "SALIN LINK"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveArticle(null)}
+                  className="nb-btn nb-btn-pink px-3 py-1 text-xs"
+                >
+                  TUTUP [X]
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Scrollable Reader Body */}
+            <div className="space-y-6 overflow-y-auto p-6 sm:p-10">
+              <header className="space-y-3 border-b-[3px] border-dashed border-[#121212] pb-5">
+                <h2
+                  id="reader-modal-title"
+                  className="font-display text-2xl leading-tight font-black text-[#121212] sm:text-4xl"
+                >
+                  {activeArticle.title}
+                </h2>
+                <div className="font-mono-nb flex flex-wrap items-center gap-2 text-xs font-bold">
+                  <span className="rounded-full border-2 border-[#121212] bg-[#B8F227] px-3 py-1">
+                    PENULIS: {activeArticle.senderName.toUpperCase()}
+                  </span>
+                  <span className="text-neutral-700 sm:hidden">
+                    {activeArticle.publishedAtLabel}
+                  </span>
+                </div>
+              </header>
+
+              {activeArticle.coverImage && (
+                <div className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#E8E2D2] shadow-[4px_4px_0px_#121212]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={activeArticle.coverImage}
+                    alt={activeArticle.title}
+                    className="max-h-[520px] w-full object-cover"
+                  />
+                </div>
+              )}
+
+              {activeArticle.youtubeEmbedUrl && (
+                <section
+                  aria-label="Video YouTube terkait"
+                  className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#121212] shadow-[5px_5px_0px_#121212]"
+                >
+                  <div className="font-mono-nb flex items-center justify-between border-b-[2.5px] border-[#121212] bg-[#FF5CA8] px-3.5 py-2 text-xs font-bold text-[#121212]">
+                    <span>▶ VIDEO LIPUTAN YOUTUBE</span>
+                    <span>EMBED AMAN (NO-COOKIE)</span>
+                  </div>
+                  <div className="aspect-video w-full">
+                    <iframe
+                      src={activeArticle.youtubeEmbedUrl}
+                      title={`Video: ${activeArticle.title}`}
+                      loading="lazy"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="h-full w-full border-0"
+                    />
+                  </div>
+                </section>
+              )}
+
+              {/* Content has already been sanitized on write with isomorphic-dompurify */}
+              <div
+                className="article-content"
+                dangerouslySetInnerHTML={{ __html: activeArticle.content }}
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-dashed border-[#121212] pt-5">
+                <span className="font-mono-nb text-xs font-bold text-neutral-700">
+                  Tekan ESC atau klik di luar popup untuk menutup.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveArticle(null)}
+                  className="nb-btn nb-btn-ink"
+                >
+                  TUTUP ARTIKEL
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,131 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getCategoryMeta } from "@/lib/article-meta";
+import { formatDateTimeId } from "@/lib/format";
+import { getYouTubeEmbedUrl } from "@/lib/security/youtube";
+import { articleRepository } from "@/repositories/article.repository";
+
+// ISR: Revalidate every 60 seconds + on-demand via revalidatePath(`/berita/${slug}`)
+export const revalidate = 60;
+
+interface ArticlePageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({
+  params,
+}: ArticlePageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const article = await articleRepository.findPublishedBySlug(slug);
+
+  if (!article) {
+    return { title: "Berita Tidak Ditemukan | WARTA GARDU" };
+  }
+
+  return {
+    title: `${article.title} | WARTA GARDU`,
+  };
+}
+
+export default async function ArticleDetailPage({ params }: ArticlePageProps) {
+  const { slug } = await params;
+  const article = await articleRepository.findPublishedBySlug(slug);
+
+  if (!article) {
+    notFound();
+  }
+
+  const youtubeEmbedUrl = getYouTubeEmbedUrl(article.youtubeUrl);
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href="/" className="nb-btn nb-btn-card">
+          ← KEMBALI KE BERANDA
+        </Link>
+        <Link href="/kirim-berita" className="nb-btn nb-btn-lime">
+          ＋ KIRIM BERITA
+        </Link>
+      </div>
+
+      <article className="nb-card space-y-6 p-6 sm:p-8">
+        <header className="space-y-4 border-b-[3px] border-dashed border-[#121212] pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/?kategori=${article.category}`}
+                className={`nb-tag ${getCategoryMeta(article.category).tagBg}`}
+              >
+                {getCategoryMeta(article.category).label}
+              </Link>
+              <span className="nb-tag bg-[#B8F227]">TERVERIFIKASI REDAKSI</span>
+            </div>
+            <span className="font-mono-nb text-xs font-bold">
+              {formatDateTimeId(article.publishedAt, "full")}
+            </span>
+          </div>
+
+          <h1 className="font-display text-2xl leading-tight font-black sm:text-4xl">
+            {article.title}
+          </h1>
+
+          <div className="font-mono-nb flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span className="rounded-full border-2 border-[#121212] bg-[#FFC837] px-3 py-1">
+              PENULIS: {article.senderName.toUpperCase()}
+            </span>
+          </div>
+        </header>
+
+        {article.coverImage && (
+          <div className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#E8E2D2] shadow-[4px_4px_0px_#121212]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={article.coverImage}
+              alt={article.title}
+              className="max-h-[480px] w-full object-cover"
+            />
+          </div>
+        )}
+
+        {youtubeEmbedUrl && (
+          <section
+            aria-label="Video YouTube terkait"
+            className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#121212] shadow-[5px_5px_0px_#121212]"
+          >
+            <div className="font-mono-nb flex items-center justify-between border-b-[2.5px] border-[#121212] bg-[#FF5CA8] px-3.5 py-2 text-xs font-bold text-[#121212]">
+              <span>▶ VIDEO LIPUTAN YOUTUBE</span>
+              <span>EMBED AMAN (NO-COOKIE)</span>
+            </div>
+            <div className="aspect-video w-full">
+              <iframe
+                src={youtubeEmbedUrl}
+                title={`Video: ${article.title}`}
+                loading="lazy"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
+          </section>
+        )}
+
+        {/* Content has already been sanitized on write with isomorphic-dompurify */}
+        <div
+          className="article-content"
+          dangerouslySetInnerHTML={{ __html: article.content }}
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t-[3px] border-dashed border-[#121212] pt-5">
+          <span className="font-mono-nb text-xs font-bold">
+            WARTA GARDU · ARSIP TERPUBLIKASI
+          </span>
+          <Link href="/" className="nb-btn nb-btn-ink">
+            LIHAT BERITA LAINNYA →
+          </Link>
+        </div>
+      </article>
+    </div>
+  );
+}

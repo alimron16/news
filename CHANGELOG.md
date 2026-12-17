@@ -1,0 +1,76 @@
+# Changelog
+
+Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini mengikuti format [Keep a Changelog](https://keepachangelog.com/id/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- **Manajemen 2 Slot Iklan Kanan Hero (`HERO_AD_1` & `HERO_AD_2`) — Banner Manual & Script Iklan:**
+  - Menambahkan `AdSlot`, `AdType`, dan model `AdBanner` di `prisma/schema.prisma`, permission khusus `ads:manage` (`SUPER_ADMIN`), `adRepository`, `adService` (dengan validasi magic-bytes gambar, validasi URL `http/https`, pembersihan gambar lama, dan `AuditLog`), serta `saveAdSlotAction`.
+  - Menambahkan halaman admin [src/app/admin/ads/page.tsx](./src/app/admin/ads/page.tsx) & `AdminAdsManager.tsx` untuk mengelola **Slot Iklan Kanan Atas** & **Slot Iklan Kanan Bawah** (mode `Upload Banner Manual` atau `Script Iklan`).
+  - Menambahkan `AdSlotCard.tsx` di beranda publik: iklan `SCRIPT` dijalankan secara terisolasi di dalam **sandboxed iframe** (`sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"` tanpa `allow-same-origin`) untuk mencegah akses ke cookie/sesi portal. Jika slot iklan dinonaktifkan, posisi otomatis fallback ke kartu berita `HERO_SIDE`.
+- **Custom Running Text (Kalimat & Style) dari Panel Admin (`/admin/settings`):**
+  - Menambahkan model `SiteSettings` di `prisma/schema.prisma`, permission `settings:manage` (`SUPER_ADMIN` & `EDITOR`), `settingsRepository`, `settingsService`, dan `updateSiteSettingsAction` (lengkap dengan validasi warna hex `#RRGGBB`, kecepatan 10–90 detik, dan `AuditLog`).
+  - Menambahkan halaman [src/app/admin/settings/page.tsx](./src/app/admin/settings/page.tsx) & `AdminTickerSettingsForm.tsx` dengan **Live Preview**, toggle aktif/nonaktif, pilihan mode `AUTO` (judul berita terbaru) atau `CUSTOM` (kalimat custom), preset warna cepat, color picker custom, dan slider kecepatan scroll.
+- **Wide Reader Popup Modal di Beranda Publik:**
+  - Klik judul berita, gambar sampul, atau tombol **`BACA SELENGKAPNYA →` / `BACA →`** di `PublicNewsFeed.tsx` kini membuka popup modal lebar (`max-w-4xl`, scrollable, lengkap dengan gambar sampul, embed YouTube 16:9, tombol **Salin Link**, dan tutup via `ESC` / klik luar) tanpa pindah halaman (route `/berita/[slug]` tetap dipertahankan untuk link share & SEO).
+- **Embed Video YouTube Aman (`youtubeUrl`):**
+  - Menambahkan kolom opsional `youtubeUrl` di `prisma/schema.prisma`, parser/validator ketat `src/lib/security/youtube.ts` (hanya mengizinkan domain YouTube resmi & video ID 11 karakter, menolak `javascript:`/domain asing), serta unit test di `src/lib/security/__tests__/youtube.test.ts`.
+  - Menampilkan player YouTube 16:9 privacy-enhanced (`youtube-nocookie.com/embed/...`) di halaman detail `/berita/[slug]`, badge `▶ VIDEO` pada card berita publik & dashboard admin, serta input opsional di form `/kirim-berita`, form upload manual, dan halaman Edit admin.
+  - Memperbarui CSP `frame-src` di `next.config.ts` untuk mengizinkan `https://www.youtube-nocookie.com` dan `https://www.youtube.com`.
+- **Seed Berita Contoh (`prisma/seed.ts`):** Menambahkan 9 artikel contoh idempoten (`6 PUBLISHED` mencakup `HERO_MAIN`, `HERO_SIDE`, dan `FEED` lintas semua kategori; `2 PENDING` untuk uji moderasi admin; `1 REJECTED` dengan catatan penolakan).
+- **Kategori Berita & Kontrol Posisi Card Editorial (`ArticleCategory` & `ArticlePlacement`):**
+  - Menambahkan enum `ArticleCategory` (`UMUM`, `POLITIK`, `OLAHRAGA`, `TEKNOLOGI`, `BUDAYA`, `SAINS`) dan `ArticlePlacement` (`HERO_MAIN`, `HERO_SIDE`, `FEED`) di `prisma/schema.prisma` serta metadata terpusat di `src/lib/article-meta.ts`.
+  - Admin dapat memilih **Kategori** dan **Posisi Card Beranda** (`Sorotan Utama`, `Sorotan Samping`, atau `Grid Reguler`) langsung saat **ACC & Publish**, saat memindahkan slot artikel `PUBLISHED` (`updateArticleSlotAction`), saat upload manual, maupun di halaman Edit.
+  - Penunjukan `HERO_MAIN` baru otomatis menurunkan `HERO_MAIN` lama ke `FEED` (`articleRepository.demoteOtherHeroMain`) dan mencatat perubahan di `AuditLog`.
+  - Halaman beranda publik (`/`) kini mendukung filter chip kategori (termasuk query `/?kategori=...`) serta tata letak Hero & Feed sesuai slot pilihan redaksi.
+  - Form kirim berita publik (`/kirim-berita`) menambahkan pilihan kategori (tetap memaksa `status: PENDING` dan `placement: FEED` di server).
+- **UI/UX Neo-Brutalist Editorial (berbasis `Gardu.html`)** untuk seluruh halaman publik & panel admin:
+  - Design tokens & utility classes di `src/app/globals.css` (`#F6F1E3` dotted paper, `#121212` ink border/hard-shadow, `#FFFDF7` card, aksen pink/lime/cyan/amber/violet) dengan `next/font/google` (`Fraunces`, `Plus Jakarta Sans`, `IBM Plex Mono`).
+  - Komponen publik baru: `src/components/PublicHeader.tsx` (running headline ticker, sticky topbar, Cyan Side Drawer responsif dengan dukungan tombol `Escape`) dan `src/components/PublicNewsFeed.tsx` (Hero Spotlight `1.5fr 1fr`, 3-column news grid, dan live search).
+  - Peningkatan panel admin: KPI summary strip (`PENDING`/`PUBLISHED`/`REJECTED`), live search moderasi, mobile Cyan Side Drawer di `AdminNav.tsx`, badge role & aksi audit berwarna.
+- Menambahkan [README.md](./README.md) berisi panduan setup lokal, migrasi & seed Prisma, daftar perintah NPM, matriks RBAC, serta konfigurasi Nginx `/media/` untuk produksi.
+- Menambahkan [AGENTS.md](./AGENTS.md) berisi aturan Clean Architecture, Clean Code, kewajiban update `CHANGELOG.md`, serta protokol QA & QC mencakup **20 Security Checklist Wajib Website**.
+- Menambahkan `CHANGELOG.md` untuk melacak seluruh perubahan dan hasil verifikasi QA/QC.
+
+### Fixed
+- Menambahkan tampilan thumbnail `coverImage` pada kartu `HERO_SIDE` (Sorotan Samping) di `src/components/PublicNewsFeed.tsx` agar gambar sampul yang di-upload tampil di seluruh slot kartu (`HERO_MAIN`, `HERO_SIDE`, `FEED`), Reader Modal, dan dashboard admin.
+- Memperbaiki `prisma/seed.ts` agar menjalankan ulang `npm run db:seed` otomatis mengisi `youtubeUrl` pada artikel seeder yang sudah ada, serta menambahkan contoh embed video YouTube ke 3 artikel `PUBLISHED` (`HERO_MAIN`, `HERO_SIDE`, dan `FEED`).
+
+### Changed
+- Menghapus menu `Portal Redaksi (Admin)` dari sidebar navigasi publik di `src/components/PublicHeader.tsx` agar sidebar fokus pada navigasi pembaca (akses admin tetap langsung melalui `/admin`).
+- Memperlebar popup Reader Modal berita di `src/components/PublicNewsFeed.tsx` dari `max-w-4xl` menjadi `max-w-6xl` (`max-h-[94vh]`) agar lebih lega saat membaca berita dan menonton video YouTube.
+- Memperbarui footer portal publik di `src/app/(public)/layout.tsx` menjadi footer editorial profesional 3 kolom (Brand & Edisi, Rubrik Berita, Partisipasi & Redaksi) dan menghapus label teknis arsitektur dari footer.
+
+### Security
+- Menambahkan **HTTP Security Headers** di `next.config.ts` (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, dan `Content-Security-Policy` kompatibel dengan Cloudflare Turnstile) sesuai Checklist #12 `AGENTS.md`.
+
+---
+
+## [0.2.0] - 2026-12-17
+
+### Added
+- **Repository Layer (`src/repositories/`):** `article.repository.ts`, `admin.repository.ts`, `audit.repository.ts` sebagai satu-satunya layer akses Prisma.
+- **Service / Use-Case Layer (`src/services/`):** `article.service.ts`, `admin.service.ts`, dan domain errors (`errors.ts`).
+- **Shared Helpers:** `src/lib/format.ts` (`formatDateTimeId`, `stripHtmlTags`) dan `requirePagePermission()` di `src/lib/authorization.ts`.
+- **Unit Test Suite (`npm test`):** 13 test (5 suites) mencakup RBAC/PBAC (`permissions.test.ts`), sanitasi XSS & validasi magic-bytes gambar (`sanitize.test.ts`), dan sliding-window rate limiter (`rate-limit.test.ts`).
+
+### Changed
+- Refactor `src/app/api/articles/submit/route.ts`, `src/actions/article.actions.ts`, `src/actions/admin.actions.ts`, serta seluruh halaman publik & admin agar menjadi adapter tipis ke Service & Repository (tanpa pemanggilan `prisma.*` langsung).
+
+### QA/QC Verification
+- `npx tsc --noEmit`: PASS (0 error).
+- `npm test`: PASS (13/13 tests).
+
+---
+
+## [0.1.0] - 2026-12-17
+
+### Added
+- Inisialisasi pondasi production-ready portal berita dengan **Next.js App Router + TypeScript + Prisma ORM (PostgreSQL) + Tailwind CSS**.
+- Skema database (`prisma/schema.prisma`) untuk `Admin`, `Article`, `AuditLog` beserta index produksi dan `prisma/seed.ts` untuk akun `SUPER_ADMIN` awal.
+- Autentikasi multi-admin dengan Auth.js v5 (`Credentials` + `bcryptjs`), cookie `HttpOnly`/`Secure`/`SameSite=Lax`, dan verifikasi live `isActive === true`.
+- Centralized RBAC + Permission Engine (`SUPER_ADMIN`, `EDITOR`, `STAFF`) di `src/lib/permissions.ts` dan `src/lib/authorization.ts`.
+- Keamanan berlapis: Middleware proteksi `/admin/*`, rate limiter per IP (5 kiriman/jam), verifikasi Cloudflare Turnstile, sanitasi HTML `isomorphic-dompurify`, validasi gambar magic-bytes (≤ 2 MB, rename UUID), serta pemaksaan `status: PENDING` di server pada kiriman publik.
+- Storage abstraction (`StorageProvider`) dengan implementasi lokal di `UPLOAD_DIR` di luar `public/` dan fallback `/media/[filename]` untuk dev lokal.
+- Halaman publik (`/`, `/berita/[slug]` dengan ISR, `/kirim-berita`) dan halaman admin (`/admin/login`, `/admin`, `/admin/articles/[id]/edit`, `/admin/users`, `/admin/logs`).

@@ -1,0 +1,3242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WARTA NYELENEH — Portal Berita Anti-Kaku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg: #F6F1E3;
+--ink: #121212;
+--card: #FFFDF7;
+--accent-pink: #FF5CA8;
+--accent-lime: #B8F227;
+--accent-cyan: #2CEAA3;
+--accent-amber: #FFC837;
+--accent-violet: #9B72FF;
+--border: 3px solid var(--ink);
+--shadow: 6px 6px 0px var(--ink);
+--shadow-sm: 4px 4px 0px var(--ink);
+--radius: 14px;
+}
+
+{
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+
+body {
+font-family: 'Plus Jakarta Sans', sans-serif;
+background-color: var(--bg);
+background-image: radial-gradient(rgba(18, 18, 18, 0.14) 1.2px, transparent 1.2px);
+background-size: 20px 20px;
+color: var(--ink);
+line-height: 1.55;
+overflow-x: hidden;
+}
+
+/* Running Ticker */
+.ticker-wrap {
+background: var(--ink);
+color: var(--accent-lime);
+border-bottom: var(--border);
+overflow: hidden;
+white-space: nowrap;
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.84rem;
+font-weight: 700;
+padding: 8px 0;
+}
+
+.ticker-track {
+display: inline-block;
+padding-left: 100%;
+animation: ticker 26s linear infinite;
+}
+
+.ticker-wrap:hover .ticker-track {
+animation-play-state: paused;
+}
+
+@keyframes ticker {
+0% { transform: translate3d(0, 0, 0); }
+100% { transform: translate3d(-100%, 0, 0); }
+}
+
+/* Topbar */
+header {
+position: sticky;
+top: 0;
+z-index: 40;
+background: var(--card);
+border-bottom: var(--border);
+padding: 12px 18px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+}
+
+.brand-group {
+display: flex;
+align-items: center;
+gap: 12px;
+}
+
+.header-actions {
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.menu-btn, .add-btn {
+background: var(--accent-amber);
+color: var(--ink);
+border: var(--border);
+box-shadow: var(--shadow-sm);
+border-radius: 10px;
+padding: 8px 12px;
+font-family: 'IBM Plex Mono', monospace;
+font-weight: 700;
+font-size: 0.84rem;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+gap: 7px;
+transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.add-btn {
+background: var(--accent-lime);
+}
+
+.menu-btn:hover, .add-btn:hover {
+background: var(--accent-pink);
+transform: translate(-2px, -2px);
+box-shadow: 6px 6px 0 var(--ink);
+}
+
+.menu-btn:active, .add-btn:active {
+transform: translate(2px, 2px);
+box-shadow: 2px 2px 0 var(--ink);
+}
+
+.logo {
+font-family: 'Fraunces', serif;
+font-weight: 900;
+font-size: clamp(1.25rem, 3vw, 1.85rem);
+letter-spacing: -0.02em;
+display: flex;
+align-items: center;
+gap: 8px;
+text-decoration: none;
+color: var(--ink);
+}
+
+.logo-pill {
+background: var(--accent-pink);
+color: var(--ink);
+border: 2.5px solid var(--ink);
+border-radius: 999px;
+padding: 2px 10px;
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.68rem;
+transform: rotate(-3deg);
+display: inline-block;
+}
+
+.search-box {
+display: flex;
+align-items: center;
+background: var(--bg);
+border: var(--border);
+border-radius: 999px;
+padding: 4px 12px;
+box-shadow: var(--shadow-sm);
+max-width: 240px;
+width: 100%;
+}
+
+.search-box input {
+border: none;
+background: transparent;
+outline: none;
+font-family: 'Plus Jakarta Sans', sans-serif;
+font-weight: 600;
+font-size: 0.88rem;
+width: 100%;
+color: var(--ink);
+}
+
+/* Side Drawer & Backdrop */
+.drawer-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(18, 18, 18, 0.55);
+backdrop-filter: blur(2px);
+z-index: 80;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.2s ease;
+}
+
+.drawer-backdrop.open {
+opacity: 1;
+pointer-events: auto;
+}
+
+aside.side-drawer {
+position: fixed;
+top: 0;
+left: 0;
+bottom: 0;
+width: min(320px, 86vw);
+background: var(--accent-cyan);
+border-right: var(--border);
+box-shadow: 10px 0 0 var(--ink);
+z-index: 90;
+padding: 20px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+transform: translateX(-105%);
+transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+overflow-y: auto;
+}
+
+aside.side-drawer.open {
+transform: translateX(0);
+}
+
+.drawer-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding-bottom: 14px;
+border-bottom: var(--border);
+margin-bottom: 18px;
+}
+
+.drawer-title {
+font-family: 'Fraunces', serif;
+font-weight: 900;
+font-size: 1.35rem;
+background: var(--card);
+border: 2.5px solid var(--ink);
+padding: 4px 10px;
+border-radius: 8px;
+transform: rotate(-2deg);
+}
+
+.close-btn {
+background: var(--accent-pink);
+color: var(--ink);
+border: 2.5px solid var(--ink);
+box-shadow: 3px 3px 0 var(--ink);
+border-radius: 8px;
+width: 36px;
+height: 36px;
+font-weight: 700;
+font-size: 1.1rem;
+cursor: pointer;
+}
+
+.nav-list {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.nav-item-btn {
+width: 100%;
+text-align: left;
+background: var(--card);
+color: var(--ink);
+border: var(--border);
+box-shadow: var(--shadow-sm);
+border-radius: 12px;
+padding: 12px 14px;
+font-family: 'Plus Jakarta Sans', sans-serif;
+font-weight: 700;
+font-size: 1rem;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: space-between;
+transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.nav-item-btn:hover {
+transform: translate(4px, -2px);
+background: var(--accent-amber);
+}
+
+.nav-item-btn.active {
+background: var(--accent-lime);
+transform: translate(4px, 0);
+box-shadow: 2px 2px 0 var(--ink);
+}
+
+.nav-count {
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.76rem;
+background: var(--ink);
+color: var(--card);
+padding: 2px 8px;
+border-radius: 999px;
+}
+
+.drawer-footer {
+margin-top: 24px;
+background: var(--card);
+border: 2.5px solid var(--ink);
+border-radius: 12px;
+padding: 12px;
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.76rem;
+}
+
+/* Main Container */
+main {
+max-width: 1180px;
+margin: 0 auto;
+padding: 24px 18px 60px;
+}
+
+/* Quick Category Chips on Main Page */
+.quick-cats {
+display: flex;
+gap: 10px;
+overflow-x: auto;
+padding-bottom: 10px;
+margin-bottom: 22px;
+scrollbar-width: thin;
+}
+
+.chip-btn {
+flex: 0 0 auto;
+background: var(--card);
+color: var(--ink);
+border: 2.5px solid var(--ink);
+box-shadow: 3px 3px 0 var(--ink);
+border-radius: 999px;
+padding: 7px 15px;
+font-family: 'IBM Plex Mono', monospace;
+font-weight: 700;
+font-size: 0.8rem;
+cursor: pointer;
+transition: all 0.12s ease;
+}
+
+.chip-btn:hover {
+background: var(--accent-amber);
+transform: translateY(-2px);
+}
+
+.chip-btn.active {
+background: var(--accent-pink);
+color: var(--ink);
+}
+
+/* Hero Spotlight */
+.hero-grid {
+display: grid;
+grid-template-columns: 1.5fr 1fr;
+gap: 22px;
+margin-bottom: 32px;
+}
+
+.card {
+background: var(--card);
+border: var(--border);
+box-shadow: var(--shadow);
+border-radius: var(--radius);
+padding: 20px;
+position: relative;
+transition: transform 0.15s ease, box-shadow 0.15s ease;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+}
+
+.card:hover {
+transform: translate(-3px, -3px);
+box-shadow: 9px 9px 0 var(--ink);
+}
+
+.card-hero {
+background: var(--accent-amber);
+padding: 24px;
+}
+
+.badge-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+margin-bottom: 12px;
+flex-wrap: wrap;
+}
+
+.cat-tag {
+font-family: 'IBM Plex Mono', monospace;
+font-weight: 700;
+font-size: 0.74rem;
+text-transform: uppercase;
+padding: 4px 10px;
+border: 2px solid var(--ink);
+border-radius: 6px;
+background: var(--card);
+}
+
+.tag-politik { background: #FF85B3; }
+.tag-olahraga { background: #B8F227; }
+.tag-teknologi { background: #2CEAA3; }
+.tag-budaya { background: #FFC837; }
+.tag-sains { background: #B89CFF; }
+
+.meta-time {
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.76rem;
+opacity: 0.85;
+}
+
+.hero-title {
+font-family: 'Fraunces', serif;
+font-weight: 900;
+font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+line-height: 1.14;
+margin-bottom: 12px;
+}
+
+.card-title {
+font-family: 'Fraunces', serif;
+font-weight: 700;
+font-size: 1.25rem;
+line-height: 1.22;
+margin-bottom: 10px;
+}
+
+.title-emoticon {
+font-size: 1.15em;
+margin-right: 6px;
+}
+
+.excerpt {
+font-size: 0.94rem;
+margin-bottom: 14px;
+color: #222;
+}
+
+/* Rollover Image Box */
+.rollover-box {
+position: relative;
+border: 2.5px solid var(--ink);
+border-radius: 10px;
+overflow: hidden;
+height: 168px;
+margin-bottom: 12px;
+background: #E8E2D2;
+cursor: pointer;
+}
+
+.card-hero .rollover-box {
+height: 220px;
+}
+
+.rollover-box img {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+object-fit: cover;
+transition: opacity 0.28s ease, transform 0.35s ease;
+}
+
+.rollover-box img.img-alt {
+opacity: 0;
+}
+
+.card:hover .rollover-box img.img-main,
+.rollover-box.is-flipped img.img-main {
+opacity: 0;
+}
+
+.card:hover .rollover-box img.img-alt,
+.rollover-box.is-flipped .rollover-box img.img-alt,
+.rollover-box.is-flipped img.img-alt {
+opacity: 1;
+transform: scale(1.03);
+}
+
+.rollover-hint {
+position: absolute;
+bottom: 8px;
+right: 8px;
+z-index: 2;
+background: var(--card);
+color: var(--ink);
+border: 2px solid var(--ink);
+border-radius: 999px;
+padding: 2px 9px;
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.68rem;
+font-weight: 700;
+box-shadow: 2px 2px 0 var(--ink);
+}
+
+.card:hover .rollover-hint::after,
+.rollover-box.is-flipped .rollover-hint::after {
+content: " • ALT";
+}
+
+/* Highlight / Percentage Stat Strip */
+.card-stat-strip {
+border: 2px solid var(--ink);
+border-radius: 8px;
+padding: 8px 11px;
+margin-bottom: 10px;
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.8rem;
+background: var(--card);
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.pct-pill {
+background: var(--accent-lime);
+border: 2px solid var(--ink);
+border-radius: 999px;
+padding: 1px 8px;
+font-weight: 700;
+font-size: 0.76rem;
+}
+
+/* Emoticon Reaction Bar */
+.emoticon-bar {
+display: flex;
+align-items: center;
+gap: 6px;
+flex-wrap: wrap;
+margin-bottom: 12px;
+}
+
+.emoji-btn {
+background: var(--card);
+border: 2px solid var(--ink);
+border-radius: 999px;
+padding: 3px 8px;
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.76rem;
+font-weight: 700;
+cursor: pointer;
+display: inline-flex;
+align-items: center;
+gap: 4px;
+transition: transform 0.1s ease, background 0.1s ease;
+}
+
+.emoji-btn:hover {
+background: var(--accent-amber);
+transform: translateY(-2px);
+}
+
+.emoji-btn.picked {
+background: var(--accent-cyan);
+box-shadow: 2px 2px 0 var(--ink);
+}
+
+.card-footer {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+padding-top: 12px;
+border-top: 2px dashed var(--ink);
+}
+
+.read-btn {
+background: var(--ink);
+color: var(--card);
+border: 2px solid var(--ink);
+border-radius: 8px;
+padding: 7px 14px;
+font-family: 'IBM Plex Mono', monospace;
+font-weight: 700;
+font-size: 0.78rem;
+cursor: pointer;
+transition: background 0.12s ease, color 0.12s ease;
+}
+
+.read-btn:hover {
+background: var(--accent-lime);
+color: var(--ink);
+}
+
+/* Side Stack in Hero */
+.hero-stack {
+display: flex;
+flex-direction: column;
+gap: 18px;
+}
+
+/* Section Header */
+.section-head {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 18px;
+gap: 12px;
+flex-wrap: wrap;
+}
+
+.section-title {
+font-family: 'Fraunces', serif;
+font-weight: 900;
+font-size: 1.55rem;
+background: var(--accent-violet);
+color: var(--ink);
+border: var(--border);
+box-shadow: var(--shadow-sm);
+padding: 5px 14px;
+border-radius: 10px;
+transform: rotate(-1deg);
+display: inline-block;
+}
+
+/* News Grid */
+.news-grid {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 20px;
+}
+
+/* Modals */
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(18, 18, 18, 0.65);
+z-index: 100;
+display: none;
+align-items: center;
+justify-content: center;
+padding: 16px;
+}
+
+.modal-backdrop.open {
+display: flex;
+}
+
+.modal-box {
+background: var(--card);
+border: var(--border);
+box-shadow: 10px 10px 0 var(--ink);
+border-radius: 16px;
+max-width: 640px;
+width: 100%;
+max-height: 88vh;
+overflow-y: auto;
+padding: 24px;
+position: relative;
+}
+
+.modal-close {
+position: sticky;
+top: 0;
+z-index: 5;
+float: right;
+background: var(--accent-pink);
+border: 2.5px solid var(--ink);
+box-shadow: 3px 3px 0 var(--ink);
+border-radius: 8px;
+padding: 5px 11px;
+font-family: 'IBM Plex Mono', monospace;
+font-weight: 700;
+cursor: pointer;
+}
+
+.modal-gallery {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 10px;
+margin-bottom: 14px;
+}
+
+.modal-gallery img {
+width: 100%;
+height: 150px;
+object-fit: cover;
+border: 2.5px solid var(--ink);
+border-radius: 10px;
+}
+
+.modal-body p {
+margin-bottom: 14px;
+font-size: 1rem;
+}
+
+/* Form Styles */
+.form-grid {
+display: grid;
+gap: 12px;
+margin-top: 12px;
+}
+
+.form-row-2 {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+}
+
+.field label {
+display: block;
+font-family: 'IBM Plex Mono', monospace;
+font-size: 0.78rem;
+font-weight: 700;
+margin-bottom: 5px;
+}
+
+.field input,
+.field select,
+.field textarea {
+width: 100%;
+background: var(--bg);
+border: 2.5px solid var(--ink);
+border-radius: 8px;
+padding: 9px 11px;
+font-family: 'Plus Jakarta Sans', sans-serif;
+font-size: 0.92rem;
+color: var(--ink);
+}
+
+.field textarea {
+min-height: 90px;
+resize: vertical;
+}
+
+.emoji-picker-row {
+display: flex;
+gap: 8px;
+flex-wrap: wrap;
+}
+
+.picker-choice {
+background: var(--bg);
+border: 2px solid var(--ink);
+border-radius: 8px;
+padding: 6px 10px;
+font-size: 1.15rem;
+cursor: pointer;
+}
+
+.picker-choice.selected {
+background: var(--accent-lime);
+box-shadow: 2px 2px 0 var(--ink);
+}
+
+.submit-btn {
+background: var(--accent-lime);
+color: var(--ink);
+border: var(--border);
+box-shadow: var(--shadow-sm);
+border-radius: 10px;
+padding: 11px 16px;
+font-family: 'IBM Plex Mono', monospace;
+font-weight: 700;
+font-size: 0.9rem;
+cursor: pointer;
+width: 100%;
+}
+
+.submit-btn:hover {
+background: var(--accent-amber);
+}
+
+.empty-state {
+grid-column: 1 / -1;
+background: var(--card);
+border: var(--border);
+box-shadow: var(--shadow);
+border-radius: var(--radius);
+padding: 36px 20px;
+text-align: center;
+}
+
+@media (max-width: 900px) {
+.hero-grid {
+grid-template-columns: 1fr;
+}
+.news-grid {
+grid-template-columns: repeat(2, 1fr);
+}
+}
+
+@media (max-width: 640px) {
+header {
+padding: 10px 12px;
+flex-wrap: wrap;
+}
+.header-actions {
+width: 100%;
+justify-content: space-between;
+}
+.search-box {
+max-width: 100%;
+order: 3;
+}
+.news-grid,
+.form-row-2,
+.modal-gallery {
+grid-template-columns: 1fr;
+}
+.card {
+padding: 16px;
+}
+.card-hero {
+padding: 18px;
+}
+}
+</style>
+</head>
+<body>
+
+<!-- Running Headline Bar -->
+<div class="ticker-wrap" aria-label="Berita berjalan">
+<div class="ticker-track">
+⚡ BREAKING NYELENEH: Sidang Paripurna Pakai Timer Catur Biar Cepat Selesai • Tim Futsal Antar-RT Tambah Aturan Gol Ganda Pantulan Tiang • Aplikasi Catatan Minta Minum Air Dulu Sebelum Curhat • Lomba Melipat Kemeja Terapi di Pasar Malam • Koloni Semut Bikin Pola Mirip Jalur Sepeda Pagi •
+</div>
+</div>
+
+<!-- Topbar -->
+<header>
+<div class="brand-group">
+<a href="#" class="logo" id="resetHome">
+<span>WARTA</span>
+<span class="logo-pill">NYELENEH</span>
+</a>
+</div>
+
+<div class="search-box">
+<span style="margin-right:8px;">🔍</span>
+<input type="search" id="searchInput" placeholder="Cari berita unik..." aria-label="Cari berita" />
+</div>
+
+<div class="header-actions">
+<button class="add-btn" id="openCreateBtn">＋ SOROTAN &amp; %</button>
+<button class="menu-btn" id="openDrawerBtn" aria-label="Buka menu kategori">
+<span>☰</span>
+<span>MENU</span>
+</button>
+</div>
+</header>
+
+<!-- Side Menu Backdrop & Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="side-drawer" id="sideDrawer" aria-label="Menu navigasi kategori">
+<div>
+<div class="drawer-top">
+<div class="drawer-title">KATEGORI</div>
+<button class="close-btn" id="closeDrawerBtn" aria-label="Tutup menu">✕</button>
+</div>
+<ul class="nav-list" id="drawerNavList"></ul>
+</div>
+
+<div class="drawer-footer">
+<div><strong>EDISI:</strong> Jumat, 11 Des 2026</div>
+<div><strong>TIP:</strong> Klik emoticon di kartu untuk reaksi cepat</div>
+</div>
+</aside>
+
+<!-- Main Content -->
+<main>
+<div class="quick-cats" id="quickChips"></div>
+
+<section class="hero-grid" id="heroSection"></section>
+
+<div class="section-head">
+<h2 class="section-title" id="feedHeading">SEMUA KABAR NYELENEH</h2>
+<span id="resultCounter" style="font-family:'IBM Plex Mono', monospace; font-size:0.84rem;"></span>
+</div>
+
+<section class="news-grid" id="newsGrid"></section>
+</main>
+
+<!-- Reader Modal -->
+<div class="modal-backdrop" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal-box">
+<button class="modal-close" id="closeModalBtn">TUTUP [X]</button>
+<div class="badge-row" style="margin-top:8px;">
+<span class="cat-tag" id="modalCat">KATEGORI</span>
+<span class="meta-time" id="modalMeta">WAKTU</span>
+</div>
+<h2 class="hero-title" id="modalTitle" style="font-size:1.7rem;">Judul Berita</h2>
+<div class="modal-gallery" id="modalGallery"></div>
+<div class="card-stat-strip" id="modalStat"></div>
+<div class="emoticon-bar" id="modalEmoticons"></div>
+<div class="modal-body" id="modalBody"></div>
+</div>
+</div>
+
+<!-- Create Article & Percentage Spotlight Modal -->
+<div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+<div class="modal-box">
+<button class="modal-close" id="closeCreateBtn">TUTUP [X]</button>
+<h2 class="hero-title" id="createModalTitle" style="font-size:1.55rem; margin-top:8px;">Tambah Berita &amp; Statistik Persentase</h2>
+<p class="excerpt" style="margin-bottom:6px;">Buat berita baru dengan emoticon judul dan angka persentase sorotan pilihanmu.</p>
+
+<form class="form-grid" id="createArticleForm">
+<div class="field">
+<label for="newsTitleInput">JUDUL BERITA</label>
+<input type="text" id="newsTitleInput" required placeholder="Contoh: Warga RT 05 Pakai Alarm Kentongan Digital" />
+</div>
+
+<div class="form-row-2">
+<div class="field">
+<label for="newsCatSelect">KATEGORI</label>
+<select id="newsCatSelect">
+<option value="Politik">Politik</option>
+<option value="Olahraga">Olahraga</option>
+<option value="Teknologi">Teknologi</option>
+<option value="Budaya">Budaya</option>
+<option value="Sains">Sains</option>
+</select>
+</div>
+<div class="field">
+<label for="newsAuthorInput">PENULIS</label>
+<input type="text" id="newsAuthorInput" required placeholder="Nama kamu" />
+</div>
+</div>
+
+<div class="field">
+<label>EMOTICON UTAMA BERITA</label>
+<div class="emoji-picker-row" id="mainEmojiPicker"></div>
+</div>
+
+<div class="form-row-2">
+<div class="field">
+<label for="statLabelInput">LABEL SOROTAN</label>
+<input type="text" id="statLabelInput" required placeholder="Contoh: Tingkat ketepatan waktu" />
+</div>
+<div class="field">
+<label for="statPercentInput">STATISTIK PERSENTASE (%)</label>
+<input type="number" id="statPercentInput" min="0" max="100" step="0.1" required placeholder="Contoh: 87.5" />
+</div>
+</div>
+
+<div class="field">
+<label for="newsExcerptInput">RINGKASAN SINGKAT</label>
+<input type="text" id="newsExcerptInput" required placeholder="Tulis 1-2 kalimat pembuka yang menarik..." />
+</div>
+
+<div class="field">
+<label for="newsBodyInput">ISI BERITA</label>
+<textarea id="newsBodyInput" required placeholder="Tulis cerita lengkapnya di sini..."></textarea>
+</div>
+
+<button type="submit" class="submit-btn">PUBLIKASIKAN KE PORTAL →</button>
+</form>
+</div>
+</div>
+
+<script>
+const EMOTICON_OPTIONS = ["😂", "🤯", "👏", "🤔", "🔥"];
+
+function makeSceneSvg(bg1, bg2, titleText, badgeText, shapeMode) {
+const shapes = {
+timer: `<circle cx="95" cy="95" r="46" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><line x1="95" y1="95" x2="95" y2="64" stroke="#121212" stroke-width="5" stroke-linecap="round"/><line x1="95" y1="95" x2="118" y2="106" stroke="#FF5CA8" stroke-width="5" stroke-linecap="round"/><rect x="175" y="55" width="170" height="78" rx="10" fill="#121212"/><text x="195" y="102" fill="#B8F227" font-family="IBM Plex Mono, monospace" font-size="24" font-weight="700">02:59 • PANTUN</text>`,
+futsal: `<rect x="70" y="52" width="260" height="88" rx="10" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><circle cx="135" cy="96" r="22" fill="#FFC837" stroke="#121212" stroke-width="3.5"/><path d="M225 64 H295 V128 H225" fill="none" stroke="#121212" stroke-width="4"/><text x="236" y="103" fill="#FF5CA8" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700">2X GOL</text>`,
+water: `<path d="M105 52 L155 52 L145 138 L115 138 Z" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><path d="M111 86 Q130 78 149 86 L145 138 L115 138 Z" fill="#2CEAA3"/><rect x="180" y="62" width="165" height="68" rx="10" fill="#FFFDF7" stroke="#121212" stroke-width="3.5"/><text x="194" y="103" fill="#121212" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="700">MINUM DULU!</text>`,
+shirt: `<path d="M110 62 L135 52 L165 62 L158 84 L148 80 L148 136 L122 136 L122 80 L112 84 Z" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><rect x="185" y="62" width="155" height="68" rx="10" fill="#FFC837" stroke="#121212" stroke-width="3.5"/><text x="198" y="103" fill="#121212" font-family="IBM Plex Mono, monospace" font-size="20" font-weight="700">11.4 DETIK</text>`,
+ants: `<circle cx="110" cy="96" r="14" fill="#121212"/><circle cx="134" cy="96" r="18" fill="#121212"/><path d="M165 118 Q210 62 260 105 T340 82" fill="none" stroke="#121212" stroke-width="4" stroke-dasharray="8 6"/><circle cx="340" cy="82" r="10" fill="#B8F227" stroke="#121212" stroke-width="3"/>`,
+debate: `<rect x="78" y="56" width="90" height="76" rx="12" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><circle cx="108" cy="86" r="5" fill="#121212"/><circle cx="138" cy="86" r="5" fill="#121212"/><path d="M104 106 Q123 120 142 106" fill="none" stroke="#121212" stroke-width="4" stroke-linecap="round"/><rect x="192" y="64" width="150" height="62" rx="10" fill="#9B72FF" stroke="#121212" stroke-width="3.5"/><text x="206" y="101" fill="#FFFDF7" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="700">STIKER KUCING</text>`
+};
+
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+<rect width="400" height="200" fill="${bg1}"/>
+<rect x="14" y="14" width="372" height="172" rx="10" fill="${bg2}" stroke="#121212" stroke-width="3"/>
+${shapes[shapeMode] || ""}
+<rect x="24" y="150" width="352" height="26" rx="6" fill="#121212"/>
+<text x="34" y="168" fill="#FFFDF7" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700">${badgeText} • ${titleText}</text>
+</svg>`;
+
+return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
+
+const ARTICLES = [
+{
+id: 1,
+emoticon: "⏱️",
+title: "Rapat Anggaran Kini Pakai Timer Catur, Telat 3 Menit Langsung Kena Penalti Pantun",
+category: "Politik",
+statLabel: "Efisiensi waktu sidang",
+statPercent: 44,
+time: "18 menit lalu",
+author: "Bima Sakti",
+reactions: { "😂": 14, "🤯": 6, "👏": 19, "🤔": 3, "🔥": 9 },
+pickedReaction: null,
+imgMain: makeSceneSvg("#FF85B3", "#FFFDF7", "SIDANG KILAT", "FRAME 01", "timer"),
+imgAlt: makeSceneSvg("#B8F227", "#121212", "KENA PANTUN!", "FRAME 02", "timer"),
+excerpt: "Inisiatif unik di sebuah balai kota membuat diskusi anggaran berlangsung cepat dan penuh tawa tanpa mengurangi ketelitian.",
+body: [
+"Suasana ruang rapat biasanya identik dengan tumpukan map dan jeda panjang. Namun pekan ini, sebuah meja sidang mencoba pendekatan berbeda dengan meletakkan jam catur digital di tengah ruangan.",
+"Setiap pembicara mendapat jatah waktu yang terukur. Jika melewati batas, bel berbunyi dan peserta wajib menutup argumen dengan satu bait pantun sebelum menyerahkan giliran.",
+"Hasilnya mengejutkan: agenda yang biasanya memakan waktu seharian rampung sebelum makan siang, sementara catatan keputusan tetap tersusun rapi."
+]
+},
+{
+id: 2,
+emoticon: "🥅",
+title: "Turnamen Futsal Antar-RT Pakai Aturan 'Gol Ganda' Jika Tendangan Memantul Tiang",
+category: "Olahraga",
+statLabel: "Penonton bertahan sampai akhir",
+statPercent: 96,
+time: "42 menit lalu",
+author: "Rani Kusuma",
+reactions: { "😂": 11, "🤯": 15, "👏": 8, "🤔": 4, "🔥": 21 },
+pickedReaction: null,
+imgMain: makeSceneSvg("#B8F227", "#FFFDF7", "PAPAN SKOR RT", "FRAME 01", "futsal"),
+imgAlt: makeSceneSvg("#FFC837", "#2CEAA3", "TIANG BERBUNYI!", "FRAME 02", "futsal"),
+excerpt: "Pertandingan persahabatan akhir pekan berubah jadi tontonan penuh drama setelah panitia menambah aturan bonus pantulan.",
+body: [
+"Sorak-sorai warga memadati lapangan semen saat bola menghantam tiang atas lalu meluncur melewati garis gawang pada menit akhir.",
+"Panitia lokal menerapkan aturan khusus untuk laga ekshibisi ini: bola yang mengenai tiang terlebih dahulu sebelum masuk dihitung dua angka.",
+"Meski mengundang debat kocak di pinggir lapangan, semua pemain sepakat aturan ini hanya berlaku untuk laga hiburan dan tidak akan dipakai di liga resmi."
+]
+},
+{
+id: 3,
+emoticon: "💧",
+title: "Aplikasi Catatan Harian Ini Menolak Menyimpan Keluhan Sebelum Kamu Minum Segelas Air",
+category: "Teknologi",
+statLabel: "Pengguna batal ngeluh setelah minum",
+statPercent: 73,
+time: "1 jam lalu",
+author: "Dito Pratama",
+reactions: { "😂": 25, "🤯": 9, "👏": 17, "🤔": 5, "🔥": 12 },
+pickedReaction: null,
+imgMain: makeSceneSvg("#2CEAA3", "#FFFDF7", "MODE HIDRASI", "FRAME 01", "water"),
+imgAlt: makeSceneSvg("#9B72FF", "#FFC837", "CURHAT DITUNDA", "FRAME 02", "water"),
+excerpt: "Developer indie merilis fitur anti-baper yang memaksa pengguna hidrasi dulu sebelum menulis curhatan panjang.",
+body: [
+"Banyak keluhan tengah malam muncul saat tubuh sebenarnya hanya lelah atau dehidrasi. Berangkat dari ide itu, sebuah aplikasi catatan menambahkan layar jeda beranimasi gelas air.",
+"Pengguna diminta menekan tombol 'Sudah Minum' selama lima detik sebelum kolom teks terbuka. Banyak yang mengaku mood berubah bahkan sebelum mengetik satu kalimat pun.",
+"Tim pembuatnya menegaskan fitur ini bisa dimatikan kapan saja, tetapi justru menjadi bagian paling disukai pengguna."
+]
+},
+{
+id: 4,
+emoticon: "👕",
+title: "Pasar Malam Gelar Lomba Melipat Kemeja Terapi: Cepat, Rapi, dan Bebas Kusut",
+category: "Budaya",
+statLabel: "Kemeja lolos uji lipat koper",
+statPercent: 89,
+time: "2 jam lalu",
+author: "Sari Wulandari",
+reactions: { "😂": 10, "🤯": 4, "👏": 18, "🤔": 2, "🔥": 7 },
+pickedReaction: null,
+imgMain: makeSceneSvg("#FFC837", "#FFFDF7", "MEJA LIPAT", "FRAME 01", "shirt"),
+imgAlt: makeSceneSvg("#FF5CA8", "#B8F227", "RAPI SEKALI", "FRAME 02", "shirt"),
+excerpt: "Keterampilan rumah tangga naik kelas jadi ajang adu cepat yang disambut antusias warga lintas generasi.",
+body: [
+"Di sudut alun-alun yang penuh lampu warna-warni, puluhan peserta berjejer di depan meja kayu dengan setumpuk kemeja katun.",
+"Juri menilai kecepatan sekaligus kerapian lipatan agar muat di koper kabin. Penonton ikut memberi aba-aba layaknya komentator balap.",
+"Pemenang utama membawa pulang setrika uap portabel dan sertifikat bertuliskan 'Penguasa Lemari'."
+]
+},
+{
+id: 5,
+emoticon: "🐜",
+title: "Peneliti Amati Semut Menata Ranting Seperti Peta Jalur Sepeda Pagi",
+category: "Sains",
+statLabel: "Koloni memilih rute memutar",
+statPercent: 82,
+time: "3 jam lalu",
+author: "Dr. Arga Wijaya",
+reactions: { "😂": 5, "🤯": 20, "👏": 12, "🤔": 14, "🔥": 6 },
+pickedReaction: null,
+imgMain: makeSceneSvg("#9B72FF", "#FFFDF7", "JEJAK KOLONI", "FRAME 01", "ants"),
+imgAlt: makeSceneSvg("#2CEAA3", "#FFC837", "RUTE ALTERNATIF", "FRAME 02", "ants"),
+excerpt: "Observasi laboratorium memperlihatkan pola navigasi koloni semut yang efisien saat menghindari genangan kecil.",
+body: [
+"Dalam eksperimen jalur mini di laboratorium, koloni semut menunjukkan kemampuan memilih rute alternatif saat jalur utama terhalang.",
+"Pola pergerakan mereka menyerupai jaringan jalur sepeda yang menghubungkan titik sumber makanan dengan sarang secara bertahap.",
+"Temuan ini menjadi inspirasi menarik bagi perancangan rute logistik skala kecil yang adaptif terhadap hambatan mendadak."
+]
+},
+{
+id: 6,
+emoticon: "🐱",
+title: "Debat Terbuka Mahasiswa Pakai Papan Emoji, Argumen Bagus Dapat Stiker Kucing",
+category: "Politik",
+statLabel: "Peserta angkat papan reaksi",
+statPercent: 91,
+time: "4 jam lalu",
+author: "Nadia Putri",
+reactions: { "😂": 16, "🤯": 7, "👏": 15, "🤔": 8, "🔥": 11 },
+pickedReaction: null,
+imgMain: makeSceneSvg("#FF85B3", "#FFFDF7", "FORUM KAMPUS", "FRAME 01", "debate"),
+imgAlt: makeSceneSvg("#B8F227", "#9B72FF", "BONUS STIKER", "FRAME 02", "debate"),
+excerpt: "Format diskusi kampus yang santai membantu audiens menyampaikan reaksi tanpa memotong pembicaraan.",
+body: [
+"Alih-alih tepuk tangan serentak atau interupsi, peserta diskusi memegang papan kecil bergambar ekspresi yang berbeda.",
+"Moderator menilai ketajaman data dan kejelasan solusi, sementara audiens bebas mengangkat papan yang sesuai dengan sudut pandang mereka.",
+"Diskusi berjalan tertib dan tetap hidup karena humor ringan mencairkan topik kebijakan yang sering terasa berat."
+]
+}
+];
+
+const CATEGORIES = ["Semua", "Politik", "Olahraga", "Teknologi", "Budaya", "Sains"];
+const CATEGORY_PALETTES = {
+Politik: ["#FF85B3", "#FFFDF7", "politik"],
+Olahraga: ["#B8F227", "#FFFDF7", "futsal"],
+Teknologi: ["#2CEAA3", "#FFFDF7", "water"],
+Budaya: ["#FFC837", "#FFFDF7", "shirt"],
+Sains: ["#9B72FF", "#FFFDF7", "ants"]
+};
+
+let activeCategory = "Semua";
+let searchQuery = "";
+let selectedCreateEmoji = "😂";
+let activeReaderId = null;
+
+const drawer = document.getElementById("sideDrawer");
+const backdrop = document.getElementById("drawerBackdrop");
+const openDrawerBtn = document.getElementById("openDrawerBtn");
+const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+const drawerNavList = document.getElementById("drawerNavList");
+const quickChips = document.getElementById("quickChips");
+const heroSection = document.getElementById("heroSection");
+const newsGrid = document.getElementById("newsGrid");
+const feedHeading = document.getElementById("feedHeading");
+const resultCounter = document.getElementById("resultCounter");
+const searchInput = document.getElementById("searchInput");
+const resetHome = document.getElementById("resetHome");
+
+const modal = document.getElementById("readerModal");
+const closeModalBtn = document.getElementById("closeModalBtn");
+
+const createModal = document.getElementById("createModal");
+const openCreateBtn = document.getElementById("openCreateBtn");
+const closeCreateBtn = document.getElementById("closeCreateBtn");
+const createArticleForm = document.getElementById("createArticleForm");
+const mainEmojiPicker = document.getElementById("mainEmojiPicker");
+
+function openDrawer() {
+drawer.classList.add("open");
+backdrop.classList.add("open");
+}
+
+function closeDrawer() {
+drawer.classList.remove("open");
+backdrop.classList.remove("open");
+}
+
+function getCategoryTagClass(cat) {
+return "tag-" + cat.toLowerCase();
+}
+
+function countByCategory(cat) {
+if (cat === "Semua") return ARTICLES.length;
+return ARTICLES.filter(a => a.category === cat).length;
+}
+
+function toggleReaction(articleId, emoji) {
+const article = ARTICLES.find(a => a.id === articleId);
+if (!article) return;
+
+if (article.pickedReaction === emoji) {
+article.reactions[emoji] = Math.max(0, (article.reactions[emoji] || 1) - 1);
+article.pickedReaction = null;
+} else {
+if (article.pickedReaction) {
+article.reactions[article.pickedReaction] = Math.max(0, (article.reactions[article.pickedReaction] || 1) - 1);
+}
+article.reactions[emoji] = (article.reactions[emoji] || 0) + 1;
+article.pickedReaction = emoji;
+}
+
+renderFeed();
+if (activeReaderId === articleId && modal.classList.contains("open")) {
+renderModalEmoticons(article);
+}
+}
+
+function buildEmoticonBar(article) {
+const bar = document.createElement("div");
+bar.className = "emoticon-bar";
+EMOTICON_OPTIONS.forEach(em => {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "emoji-btn" + (article.pickedReaction === em ? " picked" : "");
+btn.innerHTML = `<span>${em}</span><span>${article.reactions[em] || 0}</span>`;
+btn.addEventListener("click", (e) => {
+e.stopPropagation();
+toggleReaction(article.id, em);
+});
+bar.appendChild(btn);
+});
+return bar;
+}
+
+function renderModalEmoticons(article) {
+const container = document.getElementById("modalEmoticons");
+container.innerHTML = "";
+container.appendChild(buildEmoticonBar(article).firstChild ? buildEmoticonBar(article) : document.createElement("div"));
+}
+
+function renderNavigation() {
+drawerNavList.innerHTML = "";
+quickChips.innerHTML = "";
+
+CATEGORIES.forEach(cat => {
+const isActive = activeCategory === cat;
+const count = countByCategory(cat);
+
+const li = document.createElement("li");
+const btn = document.createElement("button");
+btn.className = "nav-item-btn" + (isActive ? " active" : "");
+btn.innerHTML = `<span>${cat === "Semua" ? "🌀 Semua Berita" : "📌 " + cat}</span><span class="nav-count">${count}</span>`;
+btn.addEventListener("click", () => {
+activeCategory = cat;
+renderAll();
+closeDrawer();
+});
+li.appendChild(btn);
+drawerNavList.appendChild(li);
+
+const chip = document.createElement("button");
+chip.className = "chip-btn" + (isActive ? " active" : "");
+chip.textContent = cat;
+chip.addEventListener("click", () => {
+activeCategory = cat;
+renderAll();
+});
+quickChips.appendChild(chip);
+});
+}
+
+function getFilteredArticles() {
+return ARTICLES.filter(item => {
+const matchCat = activeCategory === "Semua" || item.category === activeCategory;
+const q = searchQuery.trim().toLowerCase();
+const matchSearch = !q ||
+item.title.toLowerCase().includes(q) ||
+item.excerpt.toLowerCase().includes(q) ||
+item.category.toLowerCase().includes(q) ||
+item.statLabel.toLowerCase().includes(q);
+return matchCat && matchSearch;
+});
+}
+
+function createArticleCard(article, isHeroMain = false) {
+const div = document.createElement("article");
+div.className = "card" + (isHeroMain ? " card-hero" : "");
+
+const topBlock = document.createElement("div");
+topBlock.innerHTML = `
+<div class="badge-row">
+<span class="cat-tag ${getCategoryTagClass(article.category)}">${article.category}</span>
+<span class="meta-time">${article.time}</span>
+</div>
+<h3 class="${isHeroMain ? "hero-title" : "card-title"}">
+<span class="title-emoticon" aria-hidden="true">${article.emoticon || "📰"}</span>${article.title}
+</h3>
+<div class="rollover-box" title="Arahkan kursor atau klik untuk ganti gambar">
+<img class="img-main" src="${article.imgMain}" alt="Ilustrasi utama: ${article.title}" />
+<img class="img-alt" src="${article.imgAlt}" alt="Ilustrasi alternatif: ${article.title}" />
+<span class="rollover-hint">ROLLOVER</span>
+</div>
+<p class="excerpt">${article.excerpt}</p>
+<div class="card-stat-strip">
+<span>${article.statLabel}</span>
+<span class="pct-pill">${article.statPercent}%</span>
+</div>
+`;
+
+topBlock.appendChild(buildEmoticonBar(article));
+
+const footer = document.createElement("div");
+footer.className = "card-footer";
+footer.innerHTML = `
+<span style="font-family:'IBM Plex Mono', monospace; font-size:0.76rem;">Oleh ${article.author}</span>
+<button class="read-btn" data-id="${article.id}">BACA →</button>
+`;
+
+const rolloverBox = topBlock.querySelector(".rollover-box");
+rolloverBox.addEventListener("click", (e) => {
+e.stopPropagation();
+rolloverBox.classList.toggle("is-flipped");
+});
+
+footer.querySelector(".read-btn").addEventListener("click", () => openReader(article.id));
+
+div.appendChild(topBlock);
+div.appendChild(footer);
+return div;
+}
+
+function renderFeed() {
+const filtered = getFilteredArticles();
+heroSection.innerHTML = "";
+newsGrid.innerHTML = "";
+
+feedHeading.textContent = activeCategory === "Semua"
+? "SEMUA KABAR NYELENEH"
+: `KANAL ${activeCategory.toUpperCase()}`;
+
+resultCounter.textContent = `Menampilkan ${filtered.length} berita`;
+
+if (filtered.length === 0) {
+heroSection.style.display = "none";
+newsGrid.innerHTML = `
+<div class="empty-state">
+<div style="font-family:'IBM Plex Mono', monospace; font-weight:700; margin-bottom:8px;">[ 0 HASIL ]</div>
+<h3 class="card-title">Tidak ada berita yang cocok</h3>
+<p class="excerpt">Coba kata kunci lain atau kembalikan kategori ke "Semua".</p>
+<button class="read-btn" id="resetFilterBtn">RESET FILTER</button>
+</div>
+`;
+document.getElementById("resetFilterBtn").addEventListener("click", () => {
+activeCategory = "Semua";
+searchQuery = "";
+searchInput.value = "";
+renderAll();
+});
+return;
+}
+
+if (activeCategory === "Semua" && !searchQuery.trim() && filtered.length >= 3) {
+heroSection.style.display = "grid";
+heroSection.appendChild(createArticleCard(filtered[0], true));
+
+const stack = document.createElement("div");
+stack.className = "hero-stack";
+stack.appendChild(createArticleCard(filtered[1], false));
+stack.appendChild(createArticleCard(filtered[2], false));
+heroSection.appendChild(stack);
+
+const remaining = filtered.slice(3);
+remaining.forEach(item => newsGrid.appendChild(createArticleCard(item, false)));
+} else {
+heroSection.style.display = "none";
+filtered.forEach(item => newsGrid.appendChild(createArticleCard(item, false)));
+}
+}
+
+function openReader(id) {
+const article = ARTICLES.find(a => a.id === id);
+if (!article) return;
+activeReaderId = id;
+
+const modalCat = document.getElementById("modalCat");
+modalCat.className = "cat-tag " + getCategoryTagClass(article.category);
+modalCat.textContent = article.category;
+
+document.getElementById("modalMeta").textContent = `${article.time} • ${article.author}`;
+document.getElementById("modalTitle").innerHTML = `<span class="title-emoticon">${article.emoticon || "📰"}</span>${article.title}`;
+document.getElementById("modalGallery").innerHTML = `
+<img src="${article.imgMain}" alt="Gambar 1: ${article.title}" />
+<img src="${article.imgAlt}" alt="Gambar 2: ${article.title}" />
+`;
+document.getElementById("modalStat").innerHTML = `
+<span>${article.statLabel}</span>
+<span class="pct-pill">${article.statPercent}%</span>
+`;
+
+const modalEmo = document.getElementById("modalEmoticons");
+modalEmo.innerHTML = "";
+modalEmo.appendChild(buildEmoticonBar(article));
+
+const modalBody = document.getElementById("modalBody");
+modalBody.innerHTML = article.body.map(p => `<p>${p}</p>`).join("");
+
+modal.classList.add("open");
+}
+
+function closeReader() {
+modal.classList.remove("open");
+activeReaderId = null;
+}
+
+function renderEmojiPicker() {
+const choices = ["😂", "🤯", "👏", "🤔", "🔥", "⏱️", "🥅", "💧", "🐱", "🚀"];
+mainEmojiPicker.innerHTML = "";
+choices.forEach(em => {
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "picker-choice" + (selectedCreateEmoji === em ? " selected" : "");
+btn.textContent = em;
+btn.addEventListener("click", () => {
+selectedCreateEmoji = em;
+renderEmojiPicker();
+});
+mainEmojiPicker.appendChild(btn);
+});
+}
+
+function openCreateModal() {
+renderEmojiPicker();
+createModal.classList.add("open");
+}
+
+function closeCreateModal() {
+createModal.classList.remove("open");
+}
+
+createArticleForm.addEventListener("submit", (e) => {
+e.preventDefault();
+const title = document.getElementById("newsTitleInput").value.trim();
+const category = document.getElementById("newsCatSelect").value;
+const author = document.getElementById("newsAuthorInput").value.trim();
+const statLabel = document.getElementById("statLabelInput").value.trim();
+const statPercent = Number(document.getElementById("statPercentInput").value);
+const excerpt = document.getElementById("newsExcerptInput").value.trim();
+const rawBody = document.getElementById("newsBodyInput").value.trim();
+
+if (!title || !author || !statLabel || Number.isNaN(statPercent) || !excerpt || !rawBody) return;
+
+const [c1, c2, shape] = CATEGORY_PALETTES[category] || ["#FFC837", "#FFFDF7", "timer"];
+const paragraphs = rawBody.split(/\n+/).map(p => p.trim()).filter(Boolean);
+
+const newArticle = {
+id: Date.now(),
+emoticon: selectedCreateEmoji,
+title,
+category,
+statLabel,
+statPercent: Math.min(100, Math.max(0, statPercent)),
+time: "Baru saja",
+author,
+reactions: { "😂": 1, "🤯": 0, "👏": 1, "🤔": 0, "🔥": 1 },
+pickedReaction: null,
+imgMain: makeSceneSvg(c1, c2, `${statPercent}% SOROTAN`, "BARU", shape),
+imgAlt: makeSceneSvg("#B8F227", "#121212", category.toUpperCase(), "ALT", shape),
+excerpt,
+body: paragraphs.length ? paragraphs : [rawBody]
+};
+
+ARTICLES.unshift(newArticle);
+createArticleForm.reset();
+closeCreateModal();
+renderAll();
+});
+
+function renderAll() {
+renderNavigation();
+renderFeed();
+}
+
+openDrawerBtn.addEventListener("click", openDrawer);
+closeDrawerBtn.addEventListener("click", closeDrawer);
+backdrop.addEventListener("click", closeDrawer);
+
+openCreateBtn.addEventListener("click", openCreateModal);
+closeCreateBtn.addEventListener("click", closeCreateModal);
+createModal.addEventListener("click", (e) => {
+if (e.target === createModal) closeCreateModal();
+});
+
+closeModalBtn.addEventListener("click", closeReader);
+modal.addEventListener("click", (e) => {
+if (e.target === modal) closeReader();
+});
+
+searchInput.addEventListener("input", (e) => {
+searchQuery = e.target.value;
+renderFeed();
+});
+
+resetHome.addEventListener("click", (e) => {
+e.preventDefault();
+activeCategory = "Semua";
+searchQuery = "";
+searchInput.value = "";
+renderAll();
+});
+
+document.addEventListener("keydown", (e) => {
+if (e.key === "Escape") {
+closeDrawer();
+closeReader();
+closeCreateModal();
+}
+});
+
+renderAll();
+</script>
+</body>
+</html>
+
+pelajari code ini
+
+
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WARTA NYELENEH — Portal Berita Anti-Kaku</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F1E3;
+      --ink: #121212;
+      --card: #FFFDF7;
+      --accent-pink: #FF5CA8;
+      --accent-lime: #B8F227;
+      --accent-cyan: #2CEAA3;
+      --accent-amber: #FFC837;
+      --accent-violet: #9B72FF;
+      --border: 3px solid var(--ink);
+      --shadow: 6px 6px 0px var(--ink);
+      --shadow-sm: 4px 4px 0px var(--ink);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(18, 18, 18, 0.14) 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      line-height: 1.55;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Running Ticker */
+    .ticker-wrap {
+      background: var(--ink);
+      color: var(--accent-lime);
+      border-bottom: var(--border);
+      overflow: hidden;
+      white-space: nowrap;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 0;
+    }
+
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 26s linear infinite;
+    }
+
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes ticker {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    /* Topbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--card);
+      border-bottom: var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .menu-btn, .add-btn {
+      background: var(--accent-amber);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .add-btn {
+      background: var(--accent-lime);
+    }
+
+    .menu-btn:hover, .add-btn:hover {
+      background: var(--accent-pink);
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .menu-btn:active, .add-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .logo {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: clamp(1.25rem, 3vw, 1.85rem);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .logo-pill {
+      background: var(--accent-pink);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      transform: rotate(-3deg);
+      display: inline-block;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      box-shadow: var(--shadow-sm);
+      max-width: 240px;
+      width: 100%;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.88rem;
+      width: 100%;
+      color: var(--ink);
+    }
+
+    /* Side Drawer & Backdrop */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 18, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    aside.side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(320px, 86vw);
+      background: var(--accent-cyan);
+      border-right: var(--border);
+      box-shadow: 10px 0 0 var(--ink);
+      z-index: 90;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateX(-105%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    aside.side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: var(--border);
+      margin-bottom: 18px;
+    }
+
+    .drawer-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 1.35rem;
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      padding: 4px 10px;
+      border-radius: 8px;
+      transform: rotate(-2deg);
+    }
+
+    .close-btn {
+      background: var(--accent-pink);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-item-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .nav-item-btn:hover {
+      transform: translate(4px, -2px);
+      background: var(--accent-amber);
+    }
+
+    .nav-item-btn.active {
+      background: var(--accent-lime);
+      transform: translate(4px, 0);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .nav-count {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      background: var(--ink);
+      color: var(--card);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .drawer-footer {
+      margin-top: 24px;
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+      flex: 1;
+    }
+
+    /* Quick Category Chips on Main Page */
+    .quick-cats {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 22px;
+      scrollbar-width: thin;
+    }
+
+    .chip-btn {
+      flex: 0 0 auto;
+      background: var(--card);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .chip-btn:hover {
+      background: var(--accent-amber);
+      transform: translateY(-2px);
+    }
+
+    .chip-btn.active {
+      background: var(--accent-pink);
+      color: var(--ink);
+    }
+
+    /* Hero Spotlight */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 22px;
+      margin-bottom: 32px;
+    }
+
+    .card {
+      background: var(--card);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card:hover {
+      transform: translate(-3px, -3px);
+      box-shadow: 9px 9px 0 var(--ink);
+    }
+
+    .card-hero {
+      background: var(--accent-amber);
+      padding: 24px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cat-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      background: var(--card);
+    }
+
+    .tag-politik { background: #FF85B3; }
+    .tag-olahraga { background: #B8F227; }
+    .tag-teknologi { background: #2CEAA3; }
+    .tag-budaya { background: #FFC837; }
+    .tag-sains { background: #B89CFF; }
+
+    .meta-time {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      opacity: 0.85;
+    }
+
+    .hero-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+      line-height: 1.14;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      line-height: 1.22;
+      margin-bottom: 10px;
+    }
+
+    .title-emoticon {
+      font-size: 1.15em;
+      margin-right: 6px;
+    }
+
+    .excerpt {
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+      color: #222;
+    }
+
+    /* Rollover Image Box */
+    .rollover-box {
+      position: relative;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+      height: 168px;
+      margin-bottom: 12px;
+      background: #E8E2D2;
+      cursor: pointer;
+    }
+
+    .card-hero .rollover-box {
+      height: 220px;
+    }
+
+    .rollover-box img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.28s ease, transform 0.35s ease;
+    }
+
+    .rollover-box img.img-alt {
+      opacity: 0;
+    }
+
+    .card:hover .rollover-box img.img-main,
+    .rollover-box.is-flipped img.img-main {
+      opacity: 0;
+    }
+
+    .card:hover .rollover-box img.img-alt,
+    .rollover-box.is-flipped img.img-alt {
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    .rollover-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 2;
+      background: var(--card);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 700;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .card:hover .rollover-hint::after,
+    .rollover-box.is-flipped .rollover-hint::after {
+      content: " • ALT";
+    }
+
+    /* Highlight / Percentage Stat Strip */
+    .card-stat-strip {
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pct-pill {
+      background: var(--accent-lime);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    /* Emoticon Reaction Bar */
+    .emoticon-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .emoji-btn {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .emoji-btn:hover {
+      background: var(--accent-amber);
+      transform: translateY(-2px);
+    }
+
+    .emoji-btn.picked {
+      background: var(--accent-cyan);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 2px dashed var(--ink);
+    }
+
+    .read-btn {
+      background: var(--ink);
+      color: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .read-btn:hover {
+      background: var(--accent-lime);
+      color: var(--ink);
+    }
+
+    /* Side Stack in Hero */
+    .hero-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Section Header */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 1.55rem;
+      background: var(--accent-violet);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 5px 14px;
+      border-radius: 10px;
+      transform: rotate(-1deg);
+      display: inline-block;
+    }
+
+    /* News Grid */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    /* Site Footer (Neobrutalism) */
+    .site-footer {
+      background: var(--card);
+      border-top: var(--border);
+      margin-top: auto;
+      padding: 36px 18px 24px;
+    }
+
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.2fr;
+      gap: 24px;
+      padding-bottom: 26px;
+      border-bottom: 3px dashed var(--ink);
+    }
+
+    .footer-brand-box {
+      background: var(--accent-amber);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .footer-desc {
+      font-size: 0.9rem;
+      margin-top: 12px;
+      font-weight: 500;
+    }
+
+    .footer-badge-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .footer-mini-badge {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .footer-col-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 1.15rem;
+      background: var(--accent-cyan);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 8px;
+      padding: 4px 11px;
+      display: inline-block;
+      margin-bottom: 14px;
+      transform: rotate(-1deg);
+    }
+
+    .footer-links {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .footer-link-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .footer-link-btn:hover {
+      background: var(--accent-lime);
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .newsletter-card {
+      background: var(--accent-violet);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .newsletter-card h3 {
+      font-family: 'Fraunces', serif;
+      font-weight: 900;
+      font-size: 1.2rem;
+      margin-bottom: 6px;
+    }
+
+    .newsletter-card p {
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .newsletter-form input {
+      flex: 1;
+      min-width: 0;
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .newsletter-form button {
+      background: var(--accent-lime);
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .newsletter-form button:hover {
+      background: var(--accent-pink);
+      transform: translate(-1px, -1px);
+    }
+
+    .newsletter-feedback {
+      margin-top: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: none;
+    }
+
+    .footer-bottom {
+      padding-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .back-top-btn {
+      background: var(--ink);
+      color: var(--accent-lime);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--accent-pink);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    .back-top-btn:hover {
+      transform: translate(-2px, -2px);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 18, 18, 0.65);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: var(--border);
+      box-shadow: 10px 10px 0 var(--ink);
+      border-radius: 16px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      position: relative;
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      float: right;
+      background: var(--accent-pink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .modal-gallery img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+    }
+
+    .modal-body p {
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    /* Form Styles */
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 2.5px solid var(--ink);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .field textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .emoji-picker-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .picker-choice {
+      background: var(--bg);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .picker-choice.selected {
+      background: var(--accent-lime);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .submit-btn {
+      background: var(--accent-lime);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .submit-btn:hover {
+      background: var(--accent-amber);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--card);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .news-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 10px 12px;
+        flex-wrap: wrap;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .search-box {
+        max-width: 100%;
+        order: 3;
+      }
+      .news-grid,
+      .form-row-2,
+      .modal-gallery {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 16px;
+      }
+      .card-hero {
+        padding: 18px;
+      }
+      .newsletter-form {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Running Headline Bar -->
+  <div class="ticker-wrap" aria-label="Berita berjalan">
+    <div class="ticker-track">
+      ⚡ BREAKING NYELENEH: Sidang Paripurna Pakai Timer Catur Biar Cepat Selesai • Tim Futsal Antar-RT Tambah Aturan Gol Ganda Pantulan Tiang • Aplikasi Catatan Minta Minum Air Dulu Sebelum Curhat • Lomba Melipat Kemeja Terapi di Pasar Malam • Koloni Semut Bikin Pola Mirip Jalur Sepeda Pagi •
+    </div>
+  </div>
+
+  <!-- Topbar -->
+  <header>
+    <div class="brand-group">
+      <a href="#" class="logo" id="resetHome">
+        <span>WARTA</span>
+        <span class="logo-pill">NYELENEH</span>
+      </a>
+    </div>
+
+    <div class="search-box">
+      <span style="margin-right:8px;">🔍</span>
+      <input type="search" id="searchInput" placeholder="Cari berita unik..." aria-label="Cari berita" />
+    </div>
+
+    <div class="header-actions">
+      <button class="add-btn" id="openCreateBtn">＋ SOROTAN &amp; %</button>
+      <button class="menu-btn" id="openDrawerBtn" aria-label="Buka menu kategori">
+        <span>☰</span>
+        <span>MENU</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Side Menu Backdrop & Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="side-drawer" id="sideDrawer" aria-label="Menu navigasi kategori">
+    <div>
+      <div class="drawer-top">
+        <div class="drawer-title">KATEGORI</div>
+        <button class="close-btn" id="closeDrawerBtn" aria-label="Tutup menu">✕</button>
+      </div>
+      <ul class="nav-list" id="drawerNavList"></ul>
+    </div>
+
+    <div class="drawer-footer">
+      <div><strong>EDISI:</strong> Jumat, 11 Des 2026</div>
+      <div><strong>TIP:</strong> Klik emoticon di kartu untuk reaksi cepat</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main>
+    <div class="quick-cats" id="quickChips"></div>
+
+    <section class="hero-grid" id="heroSection"></section>
+
+    <div class="section-head">
+      <h2 class="section-title" id="feedHeading">SEMUA KABAR NYELENEH</h2>
+      <span id="resultCounter" style="font-family:'IBM Plex Mono', monospace; font-size:0.84rem;"></span>
+    </div>
+
+    <section class="news-grid" id="newsGrid"></section>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <!-- Kolom 1: Brand & Redaksi -->
+        <div class="footer-brand-box">
+          <div class="logo" style="font-size: 1.45rem;">
+            <span>WARTA</span>
+            <span class="logo-pill">NYELENEH</span>
+          </div>
+          <p class="footer-desc">
+            Portal kabar ringan, observasi warga, dan statistik absurd sehari-hari yang dikemas tanpa bahasa birokrat kaku.
+          </p>
+          <div class="footer-badge-strip">
+            <span class="footer-mini-badge">● REDAKSI ONLINE</span>
+            <span class="footer-mini-badge">100% BEBAS KLIKBAIT</span>
+          </div>
+        </div>
+
+        <!-- Kolom 2: Navigasi Kanal -->
+        <div>
+          <div class="footer-col-title">JELAJAH KANAL</div>
+          <ul class="footer-links" id="footerNavList"></ul>
+        </div>
+
+        <!-- Kolom 3: Buletin / Newsletter -->
+        <div class="newsletter-card">
+          <h3>📬 BULETIN SORE NYELENEH</h3>
+          <p>Kirim 3 kabar paling unik langsung ke kotak masukmu setiap Jumat sore.</p>
+          <form class="newsletter-form" id="newsletterForm">
+            <input type="email" id="newsletterEmail" required placeholder="nama@emailkamu.id" aria-label="Alamat email langganan" />
+            <button type="submit">KIRIM ⚡</button>
+          </form>
+          <div class="newsletter-feedback" id="newsletterFeedback"></div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 WARTA NYELENEH • DIBUAT DENGAN KOPI &amp; PIKSEL TEBAL</div>
+        <button type="button" class="back-top-btn" id="backToTopBtn">KE ATAS ↑</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Reader Modal -->
+  <div class="modal-backdrop" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <button class="modal-close" id="closeModalBtn">TUTUP [X]</button>
+      <div class="badge-row" style="margin-top:8px;">
+        <span class="cat-tag" id="modalCat">KATEGORI</span>
+        <span class="meta-time" id="modalMeta">WAKTU</span>
+      </div>
+      <h2 class="hero-title" id="modalTitle" style="font-size:1.7rem;">Judul Berita</h2>
+      <div class="modal-gallery" id="modalGallery"></div>
+      <div class="card-stat-strip" id="modalStat"></div>
+      <div class="emoticon-bar" id="modalEmoticons"></div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Create Article & Percentage Spotlight Modal -->
+  <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+    <div class="modal-box">
+      <button class="modal-close" id="closeCreateBtn">TUTUP [X]</button>
+      <h2 class="hero-title" id="createModalTitle" style="font-size:1.55rem; margin-top:8px;">Tambah Berita &amp; Statistik Persentase</h2>
+      <p class="excerpt" style="margin-bottom:6px;">Buat berita baru dengan emoticon judul dan angka persentase sorotan pilihanmu.</p>
+
+      <form class="form-grid" id="createArticleForm">
+        <div class="field">
+          <label for="newsTitleInput">JUDUL BERITA</label>
+          <input type="text" id="newsTitleInput" required placeholder="Contoh: Warga RT 05 Pakai Alarm Kentongan Digital" />
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="newsCatSelect">KATEGORI</label>
+            <select id="newsCatSelect">
+              <option value="Politik">Politik</option>
+              <option value="Olahraga">Olahraga</option>
+              <option value="Teknologi">Teknologi</option>
+              <option value="Budaya">Budaya</option>
+              <option value="Sains">Sains</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newsAuthorInput">PENULIS</label>
+            <input type="text" id="newsAuthorInput" required placeholder="Nama kamu" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>EMOTICON UTAMA BERITA</label>
+          <div class="emoji-picker-row" id="mainEmojiPicker"></div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="statLabelInput">LABEL SOROTAN</label>
+            <input type="text" id="statLabelInput" required placeholder="Contoh: Tingkat ketepatan waktu" />
+          </div>
+          <div class="field">
+            <label for="statPercentInput">STATISTIK PERSENTASE (%)</label>
+            <input type="number" id="statPercentInput" min="0" max="100" step="0.1" required placeholder="Contoh: 87.5" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="newsExcerptInput">RINGKASAN SINGKAT</label>
+          <input type="text" id="newsExcerptInput" required placeholder="Tulis 1-2 kalimat pembuka yang menarik..." />
+        </div>
+
+        <div class="field">
+          <label for="newsBodyInput">ISI BERITA</label>
+          <textarea id="newsBodyInput" required placeholder="Tulis cerita lengkapnya di sini..."></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">PUBLIKASIKAN KE PORTAL →</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const EMOTICON_OPTIONS = ["😂", "🤯", "👏", "🤔", "🔥"];
+
+    function makeSceneSvg(bg1, bg2, titleText, badgeText, shapeMode) {
+      const shapes = {
+        timer: `<circle cx="95" cy="95" r="46" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><line x1="95" y1="95" x2="95" y2="64" stroke="#121212" stroke-width="5" stroke-linecap="round"/><line x1="95" y1="95" x2="118" y2="106" stroke="#FF5CA8" stroke-width="5" stroke-linecap="round"/><rect x="175" y="55" width="170" height="78" rx="10" fill="#121212"/><text x="195" y="102" fill="#B8F227" font-family="IBM Plex Mono, monospace" font-size="24" font-weight="700">02:59 • PANTUN</text>`,
+        futsal: `<rect x="70" y="52" width="260" height="88" rx="10" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><circle cx="135" cy="96" r="22" fill="#FFC837" stroke="#121212" stroke-width="3.5"/><path d="M225 64 H295 V128 H225" fill="none" stroke="#121212" stroke-width="4"/><text x="236" y="103" fill="#FF5CA8" font-family="IBM Plex Mono, monospace" font-size="22" font-weight="700">2X GOL</text>`,
+        water: `<path d="M105 52 L155 52 L145 138 L115 138 Z" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><path d="M111 86 Q130 78 149 86 L145 138 L115 138 Z" fill="#2CEAA3"/><rect x="180" y="62" width="165" height="68" rx="10" fill="#FFFDF7" stroke="#121212" stroke-width="3.5"/><text x="194" y="103" fill="#121212" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="700">MINUM DULU!</text>`,
+        shirt: `<path d="M110 62 L135 52 L165 62 L158 84 L148 80 L148 136 L122 136 L122 80 L112 84 Z" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><rect x="185" y="62" width="155" height="68" rx="10" fill="#FFC837" stroke="#121212" stroke-width="3.5"/><text x="198" y="103" fill="#121212" font-family="IBM Plex Mono, monospace" font-size="20" font-weight="700">11.4 DETIK</text>`,
+        ants: `<circle cx="110" cy="96" r="14" fill="#121212"/><circle cx="134" cy="96" r="18" fill="#121212"/><path d="M165 118 Q210 62 260 105 T340 82" fill="none" stroke="#121212" stroke-width="4" stroke-dasharray="8 6"/><circle cx="340" cy="82" r="10" fill="#B8F227" stroke="#121212" stroke-width="3"/>`,
+        debate: `<rect x="78" y="56" width="90" height="76" rx="12" fill="#FFFDF7" stroke="#121212" stroke-width="4"/><circle cx="108" cy="86" r="5" fill="#121212"/><circle cx="138" cy="86" r="5" fill="#121212"/><path d="M104 106 Q123 120 142 106" fill="none" stroke="#121212" stroke-width="4" stroke-linecap="round"/><rect x="192" y="64" width="150" height="62" rx="10" fill="#9B72FF" stroke="#121212" stroke-width="3.5"/><text x="206" y="101" fill="#FFFDF7" font-family="IBM Plex Mono, monospace" font-size="18" font-weight="700">STIKER KUCING</text>`
+      };
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+        <rect width="400" height="200" fill="${bg1}"/>
+        <rect x="14" y="14" width="372" height="172" rx="10" fill="${bg2}" stroke="#121212" stroke-width="3"/>
+        ${shapes[shapeMode] || ""}
+        <rect x="24" y="150" width="352" height="26" rx="6" fill="#121212"/>
+        <text x="34" y="168" fill="#FFFDF7" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700">${badgeText} • ${titleText}</text>
+      </svg>`;
+
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const ARTICLES = [
+      {
+        id: 1,
+        emoticon: "⏱️",
+        title: "Rapat Anggaran Kini Pakai Timer Catur, Telat 3 Menit Langsung Kena Penalti Pantun",
+        category: "Politik",
+        statLabel: "Efisiensi waktu sidang",
+        statPercent: 44,
+        time: "18 menit lalu",
+        author: "Bima Sakti",
+        reactions: { "😂": 14, "🤯": 6, "👏": 19, "🤔": 3, "🔥": 9 },
+        pickedReaction: null,
+        imgMain: makeSceneSvg("#FF85B3", "#FFFDF7", "SIDANG KILAT", "FRAME 01", "timer"),
+        imgAlt: makeSceneSvg("#B8F227", "#121212", "KENA PANTUN!", "FRAME 02", "timer"),
+        excerpt: "Inisiatif unik di sebuah balai kota membuat diskusi anggaran berlangsung cepat dan penuh tawa tanpa mengurangi ketelitian.",
+        body: [
+          "Suasana ruang rapat biasanya identik dengan tumpukan map dan jeda panjang. Namun pekan ini, sebuah meja sidang mencoba pendekatan berbeda dengan meletakkan jam catur digital di tengah ruangan.",
+          "Setiap pembicara mendapat jatah waktu yang terukur. Jika melewati batas, bel berbunyi dan peserta wajib menutup argumen dengan satu bait pantun sebelum menyerahkan giliran.",
+          "Hasilnya mengejutkan: agenda yang biasanya memakan waktu seharian rampung sebelum makan siang, sementara catatan keputusan tetap tersusun rapi."
+        ]
+      },
+      {
+        id: 2,
+        emoticon: "🥅",
+        title: "Turnamen Futsal Antar-RT Pakai Aturan 'Gol Ganda' Jika Tendangan Memantul Tiang",
+        category: "Olahraga",
+        statLabel: "Penonton bertahan sampai akhir",
+        statPercent: 96,
+        time: "42 menit lalu",
+        author: "Rani Kusuma",
+        reactions: { "😂": 11, "🤯": 15, "👏": 8, "🤔": 4, "🔥": 21 },
+        pickedReaction: null,
+        imgMain: makeSceneSvg("#B8F227", "#FFFDF7", "PAPAN SKOR RT", "FRAME 01", "futsal"),
+        imgAlt: makeSceneSvg("#FFC837", "#2CEAA3", "TIANG BERBUNYI!", "FRAME 02", "futsal"),
+        excerpt: "Pertandingan persahabatan akhir pekan berubah jadi tontonan penuh drama setelah panitia menambah aturan bonus pantulan.",
+        body: [
+          "Sorak-sorai warga memadati lapangan semen saat bola menghantam tiang atas lalu meluncur melewati garis gawang pada menit akhir.",
+          "Panitia lokal menerapkan aturan khusus untuk laga ekshibisi ini: bola yang mengenai tiang terlebih dahulu sebelum masuk dihitung dua angka.",
+          "Meski mengundang debat kocak di pinggir lapangan, semua pemain sepakat aturan ini hanya berlaku untuk laga hiburan dan tidak akan dipakai di liga resmi."
+        ]
+      },
+      {
+        id: 3,
+        emoticon: "💧",
+        title: "Aplikasi Catatan Harian Ini Menolak Menyimpan Keluhan Sebelum Kamu Minum Segelas Air",
+        category: "Teknologi",
+        statLabel: "Pengguna batal ngeluh setelah minum",
+        statPercent: 73,
+        time: "1 jam lalu",
+        author: "Dito Pratama",
+        reactions: { "😂": 25, "🤯": 9, "👏": 17, "🤔": 5, "🔥": 12 },
+        pickedReaction: null,
+        imgMain: makeSceneSvg("#2CEAA3", "#FFFDF7", "MODE HIDRASI", "FRAME 01", "water"),
+        imgAlt: makeSceneSvg("#9B72FF", "#FFC837", "CURHAT DITUNDA", "FRAME 02", "water"),
+        excerpt: "Developer indie merilis fitur anti-baper yang memaksa pengguna hidrasi dulu sebelum menulis curhatan panjang.",
+        body: [
+          "Banyak keluhan tengah malam muncul saat tubuh sebenarnya hanya lelah atau dehidrasi. Berangkat dari ide itu, sebuah aplikasi catatan menambahkan layar jeda beranimasi gelas air.",
+          "Pengguna diminta menekan tombol 'Sudah Minum' selama lima detik sebelum kolom teks terbuka. Banyak yang mengaku mood berubah bahkan sebelum mengetik satu kalimat pun.",
+          "Tim pembuatnya menegaskan fitur ini bisa dimatikan kapan saja, tetapi justru menjadi bagian paling disukai pengguna."
+        ]
+      },
+      {
+        id: 4,
+        emoticon: "👕",
+        title: "Pasar Malam Gelar Lomba Melipat Kemeja Terapi: Cepat, Rapi, dan Bebas Kusut",
+        category: "Budaya",
+        statLabel: "Kemeja lolos uji lipat koper",
+        statPercent: 89,
+        time: "2 jam lalu",
+        author: "Sari Wulandari",
+        reactions: { "😂": 10, "🤯": 4, "👏": 18, "🤔": 2, "🔥": 7 },
+        pickedReaction: null,
+        imgMain: makeSceneSvg("#FFC837", "#FFFDF7", "MEJA LIPAT", "FRAME 01", "shirt"),
+        imgAlt: makeSceneSvg("#FF5CA8", "#B8F227", "RAPI SEKALI", "FRAME 02", "shirt"),
+        excerpt: "Keterampilan rumah tangga naik kelas jadi ajang adu cepat yang disambut antusias warga lintas generasi.",
+        body: [
+          "Di sudut alun-alun yang penuh lampu warna-warni, puluhan peserta berjejer di depan meja kayu dengan setumpuk kemeja katun.",
+          "Juri menilai kecepatan sekaligus kerapian lipatan agar muat di koper kabin. Penonton ikut memberi aba-aba layaknya komentator balap.",
+          "Pemenang utama membawa pulang setrika uap portabel dan sertifikat bertuliskan 'Penguasa Lemari'."
+        ]
+      },
+      {
+        id: 5,
+        emoticon: "🐜",
+        title: "Peneliti Amati Semut Menata Ranting Seperti Peta Jalur Sepeda Pagi",
+        category: "Sains",
+        statLabel: "Koloni memilih rute memutar",
+        statPercent: 82,
+        time: "3 jam lalu",
+        author: "Dr. Arga Wijaya",
+        reactions: { "😂": 5, "🤯": 20, "👏": 12, "🤔": 14, "🔥": 6 },
+        pickedReaction: null,
+        imgMain: makeSceneSvg("#9B72FF", "#FFFDF7", "JEJAK KOLONI", "FRAME 01", "ants"),
+        imgAlt: makeSceneSvg("#2CEAA3", "#FFC837", "RUTE ALTERNATIF", "FRAME 02", "ants"),
+        excerpt: "Observasi laboratorium memperlihatkan pola navigasi koloni semut yang efisien saat menghindari genangan kecil.",
+        body: [
+          "Dalam eksperimen jalur mini di laboratorium, koloni semut menunjukkan kemampuan memilih rute alternatif saat jalur utama terhalang.",
+          "Pola pergerakan mereka menyerupai jaringan jalur sepeda yang menghubungkan titik sumber makanan dengan sarang secara bertahap.",
+          "Temuan ini menjadi inspirasi menarik bagi perancangan rute logistik skala kecil yang adaptif terhadap hambatan mendadak."
+        ]
+      },
+      {
+        id: 6,
+        emoticon: "🐱",
+        title: "Debat Terbuka Mahasiswa Pakai Papan Emoji, Argumen Bagus Dapat Stiker Kucing",
+        category: "Politik",
+        statLabel: "Peserta angkat papan reaksi",
+        statPercent: 91,
+        time: "4 jam lalu",
+        author: "Nadia Putri",
+        reactions: { "😂": 16, "🤯": 7, "👏": 15, "🤔": 8, "🔥": 11 },
+        pickedReaction: null,
+        imgMain: makeSceneSvg("#FF85B3", "#FFFDF7", "FORUM KAMPUS", "FRAME 01", "debate"),
+        imgAlt: makeSceneSvg("#B8F227", "#9B72FF", "BONUS STIKER", "FRAME 02", "debate"),
+        excerpt: "Format diskusi kampus yang santai membantu audiens menyampaikan reaksi tanpa memotong pembicaraan.",
+        body: [
+          "Alih-alih tepuk tangan serentak atau interupsi, peserta diskusi memegang papan kecil bergambar ekspresi yang berbeda.",
+          "Moderator menilai ketajaman data dan kejelasan solusi, sementara audiens bebas mengangkat papan yang sesuai dengan sudut pandang mereka.",
+          "Diskusi berjalan tertib dan tetap hidup karena humor ringan mencairkan topik kebijakan yang sering terasa berat."
+        ]
+      }
+    ];
+
+    const CATEGORIES = ["Semua", "Politik", "Olahraga", "Teknologi", "Budaya", "Sains"];
+    const CATEGORY_PALETTES = {
+      Politik: ["#FF85B3", "#FFFDF7", "debate"],
+      Olahraga: ["#B8F227", "#FFFDF7", "futsal"],
+      Teknologi: ["#2CEAA3", "#FFFDF7", "water"],
+      Budaya: ["#FFC837", "#FFFDF7", "shirt"],
+      Sains: ["#9B72FF", "#FFFDF7", "ants"]
+    };
+
+    let activeCategory = "Semua";
+    let searchQuery = "";
+    let selectedCreateEmoji = "😂";
+    let activeReaderId = null;
+
+    const drawer = document.getElementById("sideDrawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const openDrawerBtn = document.getElementById("openDrawerBtn");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+    const drawerNavList = document.getElementById("drawerNavList");
+    const footerNavList = document.getElementById("footerNavList");
+    const quickChips = document.getElementById("quickChips");
+    const heroSection = document.getElementById("heroSection");
+    const newsGrid = document.getElementById("newsGrid");
+    const feedHeading = document.getElementById("feedHeading");
+    const resultCounter = document.getElementById("resultCounter");
+    const searchInput = document.getElementById("searchInput");
+    const resetHome = document.getElementById("resetHome");
+    const backToTopBtn = document.getElementById("backToTopBtn");
+    const newsletterForm = document.getElementById("newsletterForm");
+    const newsletterFeedback = document.getElementById("newsletterFeedback");
+
+    const modal = document.getElementById("readerModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    const createModal = document.getElementById("createModal");
+    const openCreateBtn = document.getElementById("openCreateBtn");
+    const closeCreateBtn = document.getElementById("closeCreateBtn");
+    const createArticleForm = document.getElementById("createArticleForm");
+    const mainEmojiPicker = document.getElementById("mainEmojiPicker");
+
+    function openDrawer() {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    function getCategoryTagClass(cat) {
+      return "tag-" + cat.toLowerCase();
+    }
+
+    function countByCategory(cat) {
+      if (cat === "Semua") return ARTICLES.length;
+      return ARTICLES.filter(a => a.category === cat).length;
+    }
+
+    function toggleReaction(articleId, emoji) {
+      const article = ARTICLES.find(a => a.id === articleId);
+      if (!article) return;
+
+      if (article.pickedReaction === emoji) {
+        article.reactions[emoji] = Math.max(0, (article.reactions[emoji] || 1) - 1);
+        article.pickedReaction = null;
+      } else {
+        if (article.pickedReaction) {
+          article.reactions[article.pickedReaction] = Math.max(0, (article.reactions[article.pickedReaction] || 1) - 1);
+        }
+        article.reactions[emoji] = (article.reactions[emoji] || 0) + 1;
+        article.pickedReaction = emoji;
+      }
+
+      renderFeed();
+      if (activeReaderId === articleId && modal.classList.contains("open")) {
+        renderModalEmoticons(article);
+      }
+    }
+
+    function buildEmoticonBar(article) {
+      const bar = document.createElement("div");
+      bar.className = "emoticon-bar";
+      EMOTICON_OPTIONS.forEach(em => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "emoji-btn" + (article.pickedReaction === em ? " picked" : "");
+        btn.innerHTML = `<span>${em}</span><span>${article.reactions[em] || 0}</span>`;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleReaction(article.id, em);
+        });
+        bar.appendChild(btn);
+      });
+      return bar;
+    }
+
+    function renderModalEmoticons(article) {
+      const container = document.getElementById("modalEmoticons");
+      container.innerHTML = "";
+      container.appendChild(buildEmoticonBar(article));
+    }
+
+    function renderNavigation() {
+      drawerNavList.innerHTML = "";
+      quickChips.innerHTML = "";
+      footerNavList.innerHTML = "";
+
+      CATEGORIES.forEach(cat => {
+        const isActive = activeCategory === cat;
+        const count = countByCategory(cat);
+
+        // Drawer button
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.className = "nav-item-btn" + (isActive ? " active" : "");
+        btn.innerHTML = `<span>${cat === "Semua" ? "🌀 Semua Berita" : "📌 " + cat}</span><span class="nav-count">${count}</span>`;
+        btn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderAll();
+          closeDrawer();
+        });
+        li.appendChild(btn);
+        drawerNavList.appendChild(li);
+
+        // Top quick chip
+        const chip = document.createElement("button");
+        chip.className = "chip-btn" + (isActive ? " active" : "");
+        chip.textContent = cat;
+        chip.addEventListener("click", () => {
+          activeCategory = cat;
+          renderAll();
+        });
+        quickChips.appendChild(chip);
+
+        // Footer link button
+        const fLi = document.createElement("li");
+        const fBtn = document.createElement("button");
+        fBtn.type = "button";
+        fBtn.className = "footer-link-btn";
+        fBtn.textContent = `${cat} (${count})`;
+        fBtn.addEventListener("click", () => {
+          activeCategory = cat;
+          renderAll();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        fLi.appendChild(fBtn);
+        footerNavList.appendChild(fLi);
+      });
+    }
+
+    function getFilteredArticles() {
+      return ARTICLES.filter(item => {
+        const matchCat = activeCategory === "Semua" || item.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchSearch = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.excerpt.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q) ||
+          item.statLabel.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+    }
+
+    function createArticleCard(article, isHeroMain = false) {
+      const div = document.createElement("article");
+      div.className = "card" + (isHeroMain ? " card-hero" : "");
+
+      const topBlock = document.createElement("div");
+      topBlock.innerHTML = `
+        <div class="badge-row">
+          <span class="cat-tag ${getCategoryTagClass(article.category)}">${article.category}</span>
+          <span class="meta-time">${article.time}</span>
+        </div>
+        <h3 class="${isHeroMain ? "hero-title" : "card-title"}">
+          <span class="title-emoticon" aria-hidden="true">${article.emoticon || "📰"}</span>${article.title}
+        </h3>
+        <div class="rollover-box" title="Arahkan kursor atau klik untuk ganti gambar">
+          <img class="img-main" src="${article.imgMain}" alt="Ilustrasi utama: ${article.title}" />
+          <img class="img-alt" src="${article.imgAlt}" alt="Ilustrasi alternatif: ${article.title}" />
+          <span class="rollover-hint">ROLLOVER</span>
+        </div>
+        <p class="excerpt">${article.excerpt}</p>
+        <div class="card-stat-strip">
+          <span>${article.statLabel}</span>
+          <span class="pct-pill">${article.statPercent}%</span>
+        </div>
+      `;
+
+      topBlock.appendChild(buildEmoticonBar(article));
+
+      const footer = document.createElement("div");
+      footer.className = "card-footer";
+      footer.innerHTML = `
+        <span style="font-family:'IBM Plex Mono', monospace; font-size:0.76rem;">Oleh ${article.author}</span>
+        <button class="read-btn" data-id="${article.id}">BACA →</button>
+      `;
+
+      const rolloverBox = topBlock.querySelector(".rollover-box");
+      rolloverBox.addEventListener("click", (e) => {
+        e.stopPropagation();
+        rolloverBox.classList.toggle("is-flipped");
+      });
+
+      footer.querySelector(".read-btn").addEventListener("click", () => openReader(article.id));
+
+      div.appendChild(topBlock);
+      div.appendChild(footer);
+      return div;
+    }
+
+    function renderFeed() {
+      const filtered = getFilteredArticles();
+      heroSection.innerHTML = "";
+      newsGrid.innerHTML = "";
+
+      feedHeading.textContent = activeCategory === "Semua"
+        ? "SEMUA KABAR NYELENEH"
+        : `KANAL ${activeCategory.toUpperCase()}`;
+
+      resultCounter.textContent = `Menampilkan ${filtered.length} berita`;
+
+      if (filtered.length === 0) {
+        heroSection.style.display = "none";
+        newsGrid.innerHTML = `
+          <div class="empty-state">
+            <div style="font-family:'IBM Plex Mono', monospace; font-weight:700; margin-bottom:8px;">[ 0 HASIL ]</div>
+            <h3 class="card-title">Tidak ada berita yang cocok</h3>
+            <p class="excerpt">Coba kata kunci lain atau kembalikan kategori ke "Semua".</p>
+            <button class="read-btn" id="resetFilterBtn">RESET FILTER</button>
+          </div>
+        `;
+        document.getElementById("resetFilterBtn").addEventListener("click", () => {
+          activeCategory = "Semua";
+          searchQuery = "";
+          searchInput.value = "";
+          renderAll();
+        });
+        return;
+      }
+
+      if (activeCategory === "Semua" && !searchQuery.trim() && filtered.length >= 3) {
+        heroSection.style.display = "grid";
+        heroSection.appendChild(createArticleCard(filtered[0], true));
+
+        const stack = document.createElement("div");
+        stack.className = "hero-stack";
+        stack.appendChild(createArticleCard(filtered[1], false));
+        stack.appendChild(createArticleCard(filtered[2], false));
+        heroSection.appendChild(stack);
+
+        const remaining = filtered.slice(3);
+        remaining.forEach(item => newsGrid.appendChild(createArticleCard(item, false)));
+      } else {
+        heroSection.style.display = "none";
+        filtered.forEach(item => newsGrid.appendChild(createArticleCard(item, false)));
+      }
+    }
+
+    function openReader(id) {
+      const article = ARTICLES.find(a => a.id === id);
+      if (!article) return;
+      activeReaderId = id;
+
+      const modalCat = document.getElementById("modalCat");
+      modalCat.className = "cat-tag " + getCategoryTagClass(article.category);
+      modalCat.textContent = article.category;
+
+      document.getElementById("modalMeta").textContent = `${article.time} • ${article.author}`;
+      document.getElementById("modalTitle").innerHTML = `<span class="title-emoticon">${article.emoticon || "📰"}</span>${article.title}`;
+      document.getElementById("modalGallery").innerHTML = `
+        <img src="${article.imgMain}" alt="Gambar 1: ${article.title}" />
+        <img src="${article.imgAlt}" alt="Gambar 2: ${article.title}" />
+      `;
+      document.getElementById("modalStat").innerHTML = `
+        <span>${article.statLabel}</span>
+        <span class="pct-pill">${article.statPercent}%</span>
+      `;
+
+      renderModalEmoticons(article);
+
+      const modalBody = document.getElementById("modalBody");
+      modalBody.innerHTML = article.body.map(p => `<p>${p}</p>`).join("");
+
+      modal.classList.add("open");
+    }
+
+    function closeReader() {
+      modal.classList.remove("open");
+      activeReaderId = null;
+    }
+
+    function renderEmojiPicker() {
+      const choices = ["😂", "🤯", "👏", "🤔", "🔥", "⏱️", "🥅", "💧", "🐱", "🚀"];
+      mainEmojiPicker.innerHTML = "";
+      choices.forEach(em => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "picker-choice" + (selectedCreateEmoji === em ? " selected" : "");
+        btn.textContent = em;
+        btn.addEventListener("click", () => {
+          selectedCreateEmoji = em;
+          renderEmojiPicker();
+        });
+        mainEmojiPicker.appendChild(btn);
+      });
+    }
+
+    function openCreateModal() {
+      renderEmojiPicker();
+      createModal.classList.add("open");
+    }
+
+    function closeCreateModal() {
+      createModal.classList.remove("open");
+    }
+
+    createArticleForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("newsTitleInput").value.trim();
+      const category = document.getElementById("newsCatSelect").value;
+      const author = document.getElementById("newsAuthorInput").value.trim();
+      const statLabel = document.getElementById("statLabelInput").value.trim();
+      const statPercent = Number(document.getElementById("statPercentInput").value);
+      const excerpt = document.getElementById("newsExcerptInput").value.trim();
+      const rawBody = document.getElementById("newsBodyInput").value.trim();
+
+      if (!title || !author || !statLabel || Number.isNaN(statPercent) || !excerpt || !rawBody) return;
+
+      const [c1, c2, shape] = CATEGORY_PALETTES[category] || ["#FFC837", "#FFFDF7", "timer"];
+      const paragraphs = rawBody.split(/\n+/).map(p => p.trim()).filter(Boolean);
+
+      const newArticle = {
+        id: Date.now(),
+        emoticon: selectedCreateEmoji,
+        title,
+        category,
+        statLabel,
+        statPercent: Math.min(100, Math.max(0, statPercent)),
+        time: "Baru saja",
+        author,
+        reactions: { "😂": 1, "🤯": 0, "👏": 1, "🤔": 0, "🔥": 1 },
+        pickedReaction: null,
+        imgMain: makeSceneSvg(c1, c2, `${statPercent}% SOROTAN`, "BARU", shape),
+        imgAlt: makeSceneSvg("#B8F227", "#121212", category.toUpperCase(), "ALT", shape),
+        excerpt,
+        body: paragraphs.length ? paragraphs : [rawBody]
+      };
+
+      ARTICLES.unshift(newArticle);
+      createArticleForm.reset();
+      closeCreateModal();
+      renderAll();
+    });
+
+    newsletterForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const emailInput = document.getElementById("newsletterEmail");
+      const email = emailInput.value.trim();
+      if (!email) return;
+
+      newsletterFeedback.style.display = "block";
+      newsletterFeedback.textContent = `✓ Terdaftar! Buletin siap meluncur ke ${email}`;
+      emailInput.value = "";
+    });
+
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    function renderAll() {
+      renderNavigation();
+      renderFeed();
+    }
+
+    openDrawerBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    openCreateBtn.addEventListener("click", openCreateModal);
+    closeCreateBtn.addEventListener("click", closeCreateModal);
+    createModal.addEventListener("click", (e) => {
+      if (e.target === createModal) closeCreateModal();
+    });
+
+    closeModalBtn.addEventListener("click", closeReader);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeReader();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderFeed();
+    });
+
+    resetHome.addEventListener("click", (e) => {
+      e.preventDefault();
+      activeCategory = "Semua";
+      searchQuery = "";
+      searchInput.value = "";
+      renderAll();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeDrawer();
+        closeReader();
+        closeCreateModal();
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

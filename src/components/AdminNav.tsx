@@ -1,0 +1,237 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { logoutAdminAction } from "@/actions/admin.actions";
+import { hasPermission, type RoleName } from "@/lib/permissions";
+
+export interface AdminNavUser {
+  name: string;
+  email: string;
+  role: RoleName;
+}
+
+interface AdminNavProps {
+  admin: AdminNavUser;
+  activePath:
+    | "/admin"
+    | "/admin/ads"
+    | "/admin/settings"
+    | "/admin/users"
+    | "/admin/logs";
+}
+
+const ROLE_BADGE_STYLE: Record<RoleName, string> = {
+  SUPER_ADMIN: "bg-[#FF5CA8]",
+  EDITOR: "bg-[#2CEAA3]",
+  STAFF: "bg-[#FFC837]",
+};
+
+export function AdminNav({ admin, activePath }: AdminNavProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const canManageAdmins = hasPermission(admin.role, "admin:manage");
+  const canReadAudit = hasPermission(admin.role, "audit:read");
+  const canManageSettings = hasPermission(admin.role, "settings:manage");
+  const canManageAds = hasPermission(admin.role, "ads:manage");
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setDrawerOpen(false);
+    }
+    if (drawerOpen) {
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    }
+  }, [drawerOpen]);
+
+  const navItems: Array<{
+    href:
+      | "/admin"
+      | "/admin/ads"
+      | "/admin/settings"
+      | "/admin/users"
+      | "/admin/logs";
+    label: string;
+    badge: string;
+    visible: boolean;
+  }> = [
+    { href: "/admin", label: "Moderasi Artikel", badge: "FEED", visible: true },
+    {
+      href: "/admin/ads",
+      label: "Slot Iklan",
+      badge: "ADS",
+      visible: canManageAds,
+    },
+    {
+      href: "/admin/settings",
+      label: "Running Text",
+      badge: "STYLE",
+      visible: canManageSettings,
+    },
+    {
+      href: "/admin/users",
+      label: "Manajemen Admin",
+      badge: "RBAC",
+      visible: canManageAdmins,
+    },
+    {
+      href: "/admin/logs",
+      label: "Audit Log",
+      badge: "LOG",
+      visible: canReadAudit,
+    },
+  ];
+
+  const visibleItems = navItems.filter((item) => item.visible);
+
+  return (
+    <>
+      {/* Admin Running Strip */}
+      <div className="nb-ticker-wrap" aria-label="Status panel redaksi">
+        <div className="font-mono-nb mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-2 px-4 text-xs font-bold">
+          <span>⚡ MEJA REDAKSI WARTA GARDU · RBAC/PBAC ACTIVE</span>
+          <span>
+            LOGIN SEBAGAI: {admin.name.toUpperCase()} ({admin.role})
+          </span>
+        </div>
+      </div>
+
+      {/* Sticky Topbar */}
+      <header className="nb-topbar">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex items-center gap-5">
+            <Link
+              href="/admin"
+              className="font-display flex items-center gap-2 text-xl font-black tracking-tight text-[#121212] sm:text-2xl"
+            >
+              <span>WARTA</span>
+              <span className="nb-logo-pill">ADMIN</span>
+            </Link>
+
+            <nav className="hidden items-center gap-2 md:flex">
+              {visibleItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`nb-chip ${
+                    activePath === item.href ? "nb-chip-active" : ""
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              <Link href="/" className="nb-chip">
+                LIHAT PUBLIK →
+              </Link>
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`nb-tag hidden sm:inline-flex ${
+                ROLE_BADGE_STYLE[admin.role]
+              }`}
+            >
+              {admin.role}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Buka menu admin"
+              className="nb-btn nb-btn-amber md:hidden"
+            >
+              <span>☰</span>
+              <span>MENU</span>
+            </button>
+
+            <form action={logoutAdminAction}>
+              <button type="submit" className="nb-btn nb-btn-pink">
+                KELUAR
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Drawer Backdrop */}
+      <div
+        onClick={() => setDrawerOpen(false)}
+        aria-hidden={!drawerOpen}
+        className={`fixed inset-0 z-50 bg-[#121212]/55 backdrop-blur-[2px] transition-opacity duration-200 md:hidden ${
+          drawerOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+      />
+
+      {/* Mobile Cyan Side Drawer */}
+      <aside
+        aria-label="Menu navigasi admin"
+        className={`nb-drawer fixed top-0 bottom-0 left-0 z-50 flex w-[min(320px,86vw)] flex-col justify-between overflow-y-auto p-5 transition-transform duration-200 ease-out md:hidden ${
+          drawerOpen ? "translate-x-0" : "-translate-x-[108%]"
+        }`}
+      >
+        <div>
+          <div className="mb-5 flex items-center justify-between border-b-[3px] border-[#121212] pb-3.5">
+            <div className="font-display -rotate-2 rounded-lg border-[2.5px] border-[#121212] bg-[#FFFDF7] px-2.5 py-1 text-xl font-black">
+              REDAKSI
+            </div>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(false)}
+              aria-label="Tutup menu"
+              className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-[2.5px] border-[#121212] bg-[#FF5CA8] text-lg font-bold shadow-[3px_3px_0px_#121212]"
+            >
+              ✕
+            </button>
+          </div>
+
+          <ul className="flex flex-col gap-3">
+            {visibleItems.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setDrawerOpen(false)}
+                  className={`nb-drawer-item ${
+                    activePath === item.href ? "nb-drawer-item-active" : ""
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <span className="font-mono-nb rounded-full bg-[#121212] px-2.5 py-0.5 text-[0.7rem] text-[#FFFDF7]">
+                    {item.badge}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href="/"
+                onClick={() => setDrawerOpen(false)}
+                className="nb-drawer-item"
+              >
+                <span>Lihat Portal Publik</span>
+                <span className="font-mono-nb rounded-full bg-[#121212] px-2.5 py-0.5 text-[0.7rem] text-[#FFFDF7]">
+                  WEB
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        <div className="font-mono-nb mt-6 space-y-1 rounded-xl border-[2.5px] border-[#121212] bg-[#FFFDF7] p-3 text-xs">
+          <div>
+            <strong>ADMIN:</strong> {admin.name}
+          </div>
+          <div>
+            <strong>EMAIL:</strong> {admin.email}
+          </div>
+          <div>
+            <strong>ROLE:</strong> {admin.role}
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+}

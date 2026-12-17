@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  EDITOR
+  STAFF
+}
+
+enum ArticleStatus {
+  PENDING
+  PUBLISHED
+  REJECTED
+}
+
+enum ArticleCategory {
+  UMUM
+  POLITIK
+  OLAHRAGA
+  TEKNOLOGI
+  BUDAYA
+  SAINS
+}
+
+enum ArticlePlacement {
+  HERO_MAIN
+  HERO_SIDE
+  FEED
+}
+
+enum AdSlot {
+  HERO_AD_1
+  HERO_AD_2
+}
+
+enum AdType {
+  IMAGE
+  SCRIPT
+}
+
+model Admin {
+  id               String     @id @default(cuid())
+  email            String     @unique
+  passwordHash     String
+  name             String
+  role             Role       @default(EDITOR)
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  reviewedArticles Article[]  @relation("ReviewedByAdmin")
+  auditLogs        AuditLog[]
+}
+
+model Article {
+  id           String        @id @default(cuid())
+  title        String
+  slug         String        @unique
+  content      String           @db.Text
+  coverImage   String?
+  youtubeUrl   String?
+  senderName   String
+  senderEmail  String
+  senderPhone  String?
+  category     ArticleCategory  @default(UMUM)
+  placement    ArticlePlacement @default(FEED)
+  status       ArticleStatus    @default(PENDING)
+  rejectNote   String?          @db.Text
+  publishedAt  DateTime?
+  reviewedById String?
+  reviewedBy   Admin?           @relation("ReviewedByAdmin", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([status, placement, publishedAt])
+  @@index([status, category, publishedAt])
+  @@index([reviewedById])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  admin      Admin    @relation(fields: [adminId], references: [id], onDelete: Restrict)
+  action     String
+  targetType String
+  targetId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([adminId])
+}
+
+model SiteSettings {
+  id              String   @id @default("default")
+  tickerEnabled   Boolean  @default(true)
+  tickerMode      String   @default("AUTO")
+  tickerText      String?  @db.Text
+  tickerBgColor   String   @default("#121212")
+  tickerTextColor String   @default("#B8F227")
+  tickerSpeedSec  Int      @default(28)
+  updatedAt       DateTime @updatedAt
+}
+
+model AdBanner {
+  id         String   @id @default(cuid())
+  slot       AdSlot   @unique
+  isActive   Boolean  @default(false)
+  type       AdType   @default(IMAGE)
+  title      String
+  imageUrl   String?
+  targetUrl  String?
+  scriptCode String?  @db.Text
+  updatedAt  DateTime @updatedAt
+}
