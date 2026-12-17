@@ -3,7 +3,11 @@
 import type { Role } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { signOut } from "@/lib/auth";
-import { AuthorizationError, requirePermission } from "@/lib/authorization";
+import {
+  AuthorizationError,
+  requireAuth,
+  requirePermission,
+} from "@/lib/authorization";
 import { adminService } from "@/services/admin.service";
 import { AppError } from "@/services/errors";
 
@@ -84,6 +88,45 @@ export async function toggleAdminActiveAction(input: {
       message: isActive
         ? "Akun admin berhasil diaktifkan."
         : "Akun admin berhasil dinonaktifkan.",
+    };
+  } catch (error) {
+    return handleAdminActionError(error);
+  }
+}
+
+export async function changeOwnPasswordAction(
+  formData: FormData
+): Promise<AdminActionResult> {
+  try {
+    const actor = await requireAuth();
+    await adminService.changeOwnPassword(actor, {
+      currentPassword: String(formData.get("currentPassword") ?? ""),
+      newPassword: String(formData.get("newPassword") ?? ""),
+      confirmPassword: String(formData.get("confirmPassword") ?? ""),
+    });
+
+    return {
+      ok: true,
+      message: "Password Anda berhasil diperbarui.",
+    };
+  } catch (error) {
+    return handleAdminActionError(error);
+  }
+}
+
+export async function resetAdminPasswordAction(input: {
+  adminId: string;
+  newPassword: string;
+}): Promise<AdminActionResult> {
+  try {
+    const actor = await requirePermission("admin:manage");
+    const { email } = await adminService.resetAdminPassword(actor, input);
+
+    revalidatePath("/admin/users");
+
+    return {
+      ok: true,
+      message: `Password untuk ${email} berhasil direset.`,
     };
   } catch (error) {
     return handleAdminActionError(error);

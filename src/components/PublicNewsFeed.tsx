@@ -171,9 +171,36 @@ export function PublicNewsFeed({
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Quick Category Chips (swipeable on mobile) + Search */}
+      {/* Category Selector (Dropdown on Mobile, Chips on Tablet/Desktop) + Search */}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
-        <div className="nb-scroll-chips">
+        {/* Mobile Category Dropdown */}
+        <div className="md:hidden">
+          <label htmlFor="mobile-category-select" className="sr-only">
+            Pilih Kategori Berita
+          </label>
+          <select
+            id="mobile-category-select"
+            value={selectedCategory}
+            onChange={(e) =>
+              setSelectedCategory(
+                e.target.value as ArticleCategoryValue | "ALL"
+              )
+            }
+            className="font-mono-nb w-full min-h-[42px] rounded-full border-[3px] border-[#121212] bg-[#FFC837] px-4 py-2 text-sm font-bold text-[#121212] shadow-[4px_4px_0px_#121212] focus:outline-none"
+          >
+            <option value="ALL">
+              RUBRIK: SEMUA ({categoryCounts.ALL})
+            </option>
+            {ARTICLE_CATEGORIES.map((cat) => (
+              <option key={cat.value} value={cat.value}>
+                RUBRIK: {cat.label.toUpperCase()} ({categoryCounts[cat.value] ?? 0})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Desktop/Tablet Category Chips */}
+        <div className="hidden flex-wrap items-center gap-2 md:flex">
           <button
             type="button"
             onClick={() => setSelectedCategory("ALL")}

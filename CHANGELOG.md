@@ -5,6 +5,9 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 ## [Unreleased]
 
 ### Added
+- **Manajemen Password Admin (Ubah Password Sendiri & Reset Password oleh `SUPER_ADMIN`):**
+  - Menambahkan halaman `/admin/password` (`ChangeOwnPasswordForm.tsx`, `changeOwnPasswordAction`, `adminService.changeOwnPassword`) agar setiap admin aktif dapat mengganti passwordnya sendiri (verifikasi password lama via `bcryptjs`, min. 8 karakter, tercatat `ADMIN_CHANGE_PASSWORD` di `AuditLog`).
+  - Menambahkan tombol **`RESET PW`** di `/admin/users` (`resetAdminPasswordAction`, khusus `admin:manage`) agar `SUPER_ADMIN` dapat mereset password admin lain (tercatat `ADMIN_RESET_PASSWORD` di `AuditLog` tanpa mencatat isi password).
 - **Email Opsional, Sosial Media Pengirim (Icon + Direct Link), & Statistik Dilihat/Dibagikan:**
   - Mengubah `senderEmail` menjadi opsional di `prisma/schema.prisma`, menambahkan enum `SocialPlatform` (`INSTAGRAM`, `TIKTOK`, `X`, `FACEBOOK`, `YOUTUBE`, `LINKEDIN`, `THREADS`), kolom `senderSocialPlatform`, `senderSocialHandle`, `viewCount`, dan `shareCount`.
   - Menambahkan helper `src/lib/social.ts`, komponen ikon SVG `src/components/SocialIcon.tsx`, `AuthorSocialBadge.tsx` (link langsung ke profil sosmed), serta `ArticleShareBar.tsx` (tombol bagikan ke WhatsApp, X, Facebook, Salin Link + live counter dilihat & dibagikan).
@@ -45,6 +48,7 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 - Memperbaiki `prisma/seed.ts` agar menjalankan ulang `npm run db:seed` otomatis mengisi `youtubeUrl` pada artikel seeder yang sudah ada, serta menambahkan contoh embed video YouTube ke 3 artikel `PUBLISHED` (`HERO_MAIN`, `HERO_SIDE`, dan `FEED`).
 
 ### Changed
+- Mengganti strip kategori slide horizontal di mobile (`PublicNewsFeed.tsx`) menjadi **dropdown kategori yang jelas (`RUBRIK: SEMUA`)** di layar `< 768px` agar seluruh rubrik langsung terlihat dalam 1 ketukan (chip kategori tetap tampil di tablet/desktop).
 - Menyederhanakan tombol bagikan berita di `ArticleShareBar.tsx` menjadi 1 tombol **`↗ BAGIKAN`** berbasis native Web Share API (`navigator.share`, dengan fallback salin link otomatis di desktop yang belum mendukung) dan menghapus tombol `SALIN LINK` duplikat di header Reader Modal (`PublicNewsFeed.tsx`).
 - **Mobile-First Responsive Redesign (Multi-Device):**
   - Menambahkan utility `.nb-scroll-chips` (horizontal swipeable chip strip di mobile), touch target minimal 38–42px, input font `16px` di mobile (mencegah auto-zoom iOS Safari), dan hard-shadow adaptif di `src/app/globals.css`.

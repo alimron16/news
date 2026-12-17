@@ -18,7 +18,8 @@ interface AdminNavProps {
     | "/admin/ads"
     | "/admin/settings"
     | "/admin/users"
-    | "/admin/logs";
+    | "/admin/logs"
+    | "/admin/password";
 }
 
 const ROLE_BADGE_STYLE: Record<RoleName, string> = {
@@ -51,7 +52,8 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
       | "/admin/ads"
       | "/admin/settings"
       | "/admin/users"
-      | "/admin/logs";
+      | "/admin/logs"
+      | "/admin/password";
     label: string;
     badge: string;
     visible: boolean;
@@ -80,6 +82,12 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
       label: "Audit Log",
       badge: "LOG",
       visible: canReadAudit,
+    },
+    {
+      href: "/admin/password",
+      label: "Ubah Password",
+      badge: "KEY",
+      visible: true,
     },
   ];
 

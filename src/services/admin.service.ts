@@ -3,7 +3,9 @@ import bcrypt from "bcryptjs";
 import { logAudit } from "@/lib/audit";
 import type { AuthenticatedAdmin } from "@/lib/authorization";
 import {
+  changeOwnPasswordSchema,
   createAdminSchema,
+  resetAdminPasswordSchema,
   toggleAdminActiveSchema,
   updateAdminRoleSchema,
 } from "@/lib/security/sanitize";
@@ -130,5 +132,89 @@ export const adminService = {
     });
 
     return { isActive: parsed.data.isActive };
+  },
+
+  async changeOwnPassword(
+    actor: AuthenticatedAdmin,
+    input: {
+      currentPassword: string;
+      newPassword: string;
+      confirmPassword: string;
+    }
+  ) {
+    const parsed = changeOwnPasswordSchema.safeParse(input);
+    if (!parsed.success) {
+      const firstError =
+        Object.values(parsed.error.flatten().fieldErrors).flat()[0] ??
+        "Input ubah password tidak valid.";
+      throw new ValidationError(firstError);
+    }
+
+    const existing = await adminRepository.findByIdWithPassword(actor.id);
+    if (!existing || !existing.isActive) {
+      throw new NotFoundError("Akun admin tidak ditemukan atau tidak aktif.");
+    }
+
+    const currentMatches = await bcrypt.compare(
+      parsed.data.currentPassword,
+      existing.passwordHash
+    );
+    if (!currentMatches) {
+      throw new ValidationError("Password saat ini salah.");
+    }
+
+    const newHash = await bcrypt.hash(parsed.data.newPassword, 12);
+    await adminRepository.updatePasswordHash(existing.id, newHash);
+
+    await logAudit({
+      adminId: actor.id,
+      action: "ADMIN_CHANGE_PASSWORD",
+      targetType: "ADMIN",
+      targetId: actor.id,
+      metadata: {
+        email: existing.email,
+      },
+    });
+
+    return { ok: true };
+  },
+
+  async resetAdminPassword(
+    actor: AuthenticatedAdmin,
+    input: { adminId: string; newPassword: string }
+  ) {
+    const parsed = resetAdminPasswordSchema.safeParse(input);
+    if (!parsed.success) {
+      const firstError =
+        Object.values(parsed.error.flatten().fieldErrors).flat()[0] ??
+        "Input reset password tidak valid.";
+      throw new ValidationError(firstError);
+    }
+
+    if (parsed.data.adminId === actor.id) {
+      throw new ValidationError(
+        "Gunakan menu Ubah Password untuk mengganti password akun Anda sendiri."
+      );
+    }
+
+    const target = await adminRepository.findById(parsed.data.adminId);
+    if (!target) {
+      throw new NotFoundError("Admin tidak ditemukan.");
+    }
+
+    const newHash = await bcrypt.hash(parsed.data.newPassword, 12);
+    await adminRepository.updatePasswordHash(target.id, newHash);
+
+    await logAudit({
+      adminId: actor.id,
+      action: "ADMIN_RESET_PASSWORD",
+      targetType: "ADMIN",
+      targetId: target.id,
+      metadata: {
+        email: target.email,
+      },
+    });
+
+    return { email: target.email };
   },
 };

@@ -71,11 +71,31 @@ export const adminRepository = {
     });
   },
 
+  async findByIdWithPassword(id: string) {
+    return prisma.admin.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        passwordHash: true,
+        isActive: true,
+      },
+    });
+  },
+
   async updateActive(id: string, isActive: boolean) {
     return prisma.admin.update({
       where: { id },
       data: { isActive },
       select: { id: true, email: true, isActive: true },
+    });
+  },
+
+  async updatePasswordHash(id: string, passwordHash: string) {
+    return prisma.admin.update({
+      where: { id },
+      data: { passwordHash },
+      select: { id: true, email: true },
     });
   },
 };

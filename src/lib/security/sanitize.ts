@@ -381,6 +381,32 @@ export const toggleAdminActiveSchema = z.object({
   isActive: z.boolean(),
 });
 
+export const changeOwnPasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Password saat ini wajib diisi."),
+    newPassword: z
+      .string()
+      .min(8, "Password baru minimal 8 karakter.")
+      .max(100, "Password baru maksimal 100 karakter."),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi."),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Konfirmasi password baru tidak cocok.",
+    path: ["confirmPassword"],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "Password baru tidak boleh sama dengan password saat ini.",
+    path: ["newPassword"],
+  });
+
+export const resetAdminPasswordSchema = z.object({
+  adminId: z.string().min(1, "ID admin wajib diisi."),
+  newPassword: z
+    .string()
+    .min(8, "Password baru minimal 8 karakter.")
+    .max(100, "Password baru maksimal 100 karakter."),
+});
+
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Email tidak valid."),
   password: z.string().min(1, "Password wajib diisi."),

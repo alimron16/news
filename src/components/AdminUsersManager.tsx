@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import {
   createAdminAction,
+  resetAdminPasswordAction,
   toggleAdminActiveAction,
   updateAdminRoleAction,
 } from "@/actions/admin.actions";
@@ -36,6 +37,12 @@ export function AdminUsersManager({
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [resetTarget, setResetTarget] = useState<{
+    id: string;
+    name: string;
+    email: string;
+  } | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
 
   function handleCreate(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,6 +103,32 @@ export function AdminUsersManager({
         setFeedback({
           type: "error",
           text: res.error || "Gagal mengubah status.",
+        });
+      }
+    });
+  }
+
+  function handleResetPasswordSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!resetTarget) return;
+    setFeedback(null);
+
+    startTransition(async () => {
+      const res = await resetAdminPasswordAction({
+        adminId: resetTarget.id,
+        newPassword: resetPassword,
+      });
+      if (res.ok) {
+        setResetTarget(null);
+        setResetPassword("");
+        setFeedback({
+          type: "success",
+          text: res.message || "Password berhasil direset.",
+        });
+      } else {
+        setFeedback({
+          type: "error",
+          text: res.error || "Gagal mereset password.",
         });
       }
     });
@@ -193,6 +226,60 @@ export function AdminUsersManager({
         </div>
       </form>
 
+      {/* Inline Reset Password Panel (SUPER_ADMIN) */}
+      {resetTarget && (
+        <form
+          onSubmit={handleResetPasswordSubmit}
+          className="nb-card space-y-4 bg-[#2CEAA3] p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-[#121212] pb-2.5">
+            <div>
+              <h2 className="font-display text-lg font-black text-[#121212]">
+                Reset Password: {resetTarget.name}
+              </h2>
+              <p className="font-mono-nb text-xs font-bold text-[#121212]/80">
+                {resetTarget.email}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setResetTarget(null);
+                setResetPassword("");
+              }}
+              className="nb-btn nb-btn-pink px-3 py-1 text-xs"
+            >
+              TUTUP [X]
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div className="flex-1">
+              <label className="nb-label">
+                Password Baru (Min. 8 Karakter) *
+              </label>
+              <input
+                type="password"
+                required
+                minLength={8}
+                maxLength={100}
+                value={resetPassword}
+                onChange={(e) => setResetPassword(e.target.value)}
+                placeholder="Masukkan password baru untuk admin ini"
+                className="nb-input bg-[#FFFDF7]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isPending || resetPassword.length < 8}
+              className="nb-btn nb-btn-ink px-5 py-2.5 text-xs"
+            >
+              {isPending ? "MERESET..." : "SIMPAN PASSWORD BARU →"}
+            </button>
+          </div>
+        </form>
+      )}
+
       {/* Mobile Cards (Mobile-First) */}
       <div className="space-y-3 md:hidden">
         {admins.map((item) => {
@@ -238,16 +325,33 @@ export function AdminUsersManager({
                   ))}
                 </select>
 
-                <button
-                  type="button"
-                  disabled={isPending || isSelf}
-                  onClick={() => handleToggleActive(item.id, !item.isActive)}
-                  className={`nb-btn px-3 py-1 text-xs ${
-                    item.isActive ? "nb-btn-pink" : "nb-btn-lime"
-                  }`}
-                >
-                  {item.isActive ? "NONAKTIFKAN" : "AKTIFKAN"}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isPending || isSelf}
+                    onClick={() => {
+                      setResetTarget({
+                        id: item.id,
+                        name: item.name,
+                        email: item.email,
+                      });
+                      setResetPassword("");
+                    }}
+                    className="nb-btn nb-btn-cyan px-3 py-1 text-xs"
+                  >
+                    RESET PW
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isPending || isSelf}
+                    onClick={() => handleToggleActive(item.id, !item.isActive)}
+                    className={`nb-btn px-3 py-1 text-xs ${
+                      item.isActive ? "nb-btn-pink" : "nb-btn-lime"
+                    }`}
+                  >
+                    {item.isActive ? "NONAKTIFKAN" : "AKTIFKAN"}
+                  </button>
+                </div>
               </div>
             </div>
           );
@@ -314,18 +418,35 @@ export function AdminUsersManager({
                       {item.createdAt}
                     </td>
                     <td className="px-4 py-3.5 text-right">
-                      <button
-                        type="button"
-                        disabled={isPending || isSelf}
-                        onClick={() =>
-                          handleToggleActive(item.id, !item.isActive)
-                        }
-                        className={`nb-btn px-3 py-1 text-xs ${
-                          item.isActive ? "nb-btn-pink" : "nb-btn-lime"
-                        }`}
-                      >
-                        {item.isActive ? "NONAKTIFKAN" : "AKTIFKAN"}
-                      </button>
+                      <div className="inline-flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={isPending || isSelf}
+                          onClick={() => {
+                            setResetTarget({
+                              id: item.id,
+                              name: item.name,
+                              email: item.email,
+                            });
+                            setResetPassword("");
+                          }}
+                          className="nb-btn nb-btn-cyan px-3 py-1 text-xs"
+                        >
+                          RESET PW
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isPending || isSelf}
+                          onClick={() =>
+                            handleToggleActive(item.id, !item.isActive)
+                          }
+                          className={`nb-btn px-3 py-1 text-xs ${
+                            item.isActive ? "nb-btn-pink" : "nb-btn-lime"
+                          }`}
+                        >
+                          {item.isActive ? "NONAKTIFKAN" : "AKTIFKAN"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

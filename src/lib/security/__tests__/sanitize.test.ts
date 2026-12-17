@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   adBannerSchema,
+  changeOwnPasswordSchema,
   MAX_IMAGE_SIZE_BYTES,
   publicSubmitArticleSchema,
+  resetAdminPasswordSchema,
   sanitizeArticleHtml,
   siteSettingsSchema,
   validateImageFile,
@@ -154,5 +156,47 @@ describe("Ad Banner Schema", () => {
       targetUrl: "javascript:alert(1)",
     });
     assert.equal(invalidUrl.success, false);
+  });
+});
+
+describe("Admin Password Schemas", () => {
+  it("validates changeOwnPasswordSchema (confirm match & different from current)", () => {
+    const ok = changeOwnPasswordSchema.safeParse({
+      currentPassword: "OldPassword123!",
+      newPassword: "NewPassword456!",
+      confirmPassword: "NewPassword456!",
+    });
+    assert.equal(ok.success, true);
+
+    const mismatch = changeOwnPasswordSchema.safeParse({
+      currentPassword: "OldPassword123!",
+      newPassword: "NewPassword456!",
+      confirmPassword: "WrongPassword789!",
+    });
+    assert.equal(mismatch.success, false);
+
+    const sameAsOld = changeOwnPasswordSchema.safeParse({
+      currentPassword: "SamePassword123!",
+      newPassword: "SamePassword123!",
+      confirmPassword: "SamePassword123!",
+    });
+    assert.equal(sameAsOld.success, false);
+  });
+
+  it("validates resetAdminPasswordSchema minimum length", () => {
+    assert.equal(
+      resetAdminPasswordSchema.safeParse({
+        adminId: "admin_1",
+        newPassword: "short",
+      }).success,
+      false
+    );
+    assert.equal(
+      resetAdminPasswordSchema.safeParse({
+        adminId: "admin_1",
+        newPassword: "StrongResetPassword1!",
+      }).success,
+      true
+    );
   });
 });
