@@ -39,6 +39,8 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 - Menambahkan `CHANGELOG.md` untuk melacak seluruh perubahan dan hasil verifikasi QA/QC.
 
 ### Fixed
+- Memperbaiki teks/string panjang tanpa spasi yang keluar dari batas kartu berita dengan menambahkan `min-width: 0; overflow-wrap: anywhere; word-break: break-word;` pada `.nb-card`, `.nb-card-hero`, dan `.article-content` di `src/app/globals.css`.
+- Menambahkan checkbox **Kirim sebagai Anonim** pada form `/kirim-berita` (`PublicSubmitForm.tsx`) yang otomatis menetapkan `senderName: "Anonim"` di sisi klien & server (`POST /api/articles/submit`).
 - Menambahkan tampilan thumbnail `coverImage` pada kartu `HERO_SIDE` (Sorotan Samping) di `src/components/PublicNewsFeed.tsx` agar gambar sampul yang di-upload tampil di seluruh slot kartu (`HERO_MAIN`, `HERO_SIDE`, `FEED`), Reader Modal, dan dashboard admin.
 - Memperbaiki `prisma/seed.ts` agar menjalankan ulang `npm run db:seed` otomatis mengisi `youtubeUrl` pada artikel seeder yang sudah ada, serta menambahkan contoh embed video YouTube ke 3 artikel `PUBLISHED` (`HERO_MAIN`, `HERO_SIDE`, dan `FEED`).
 

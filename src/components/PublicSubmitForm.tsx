@@ -18,6 +18,8 @@ interface SubmitResponse {
 export function PublicSubmitForm({ turnstileSiteKey }: PublicSubmitFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [isAnonymous, setIsAnonymous] = useState(false);
+  const [senderName, setSenderName] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<
     Record<string, string[] | undefined>
@@ -53,6 +55,8 @@ export function PublicSubmitForm({ turnstileSiteKey }: PublicSubmitFormProps) {
         payload.message ||
           "Berita berhasil dikirim dan sedang menunggu moderasi."
       );
+      setIsAnonymous(false);
+      setSenderName("");
       formRef.current?.reset();
     } catch {
       setError("Terjadi kesalahan jaringan. Silakan coba lagi.");
@@ -181,18 +185,32 @@ export function PublicSubmitForm({ turnstileSiteKey }: PublicSubmitFormProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="senderName" className="nb-label">
-              Nama Pengirim *
+              Nama Pengirim {isAnonymous ? "(Anonim)" : "*"}
             </label>
             <input
               id="senderName"
               name="senderName"
               type="text"
-              required
+              required={!isAnonymous}
+              readOnly={isAnonymous}
+              value={isAnonymous ? "Anonim" : senderName}
+              onChange={(e) => setSenderName(e.target.value)}
               minLength={2}
               maxLength={100}
               placeholder="Nama lengkap"
-              className="nb-input"
+              className={`nb-input ${isAnonymous ? "opacity-70" : ""}`}
             />
+            <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-bold text-[#121212]">
+              <input
+                type="checkbox"
+                name="isAnonymous"
+                value="true"
+                checked={isAnonymous}
+                onChange={(e) => setIsAnonymous(e.target.checked)}
+                className="h-4 w-4 accent-[#121212]"
+              />
+              Kirim sebagai Anonim (sembunyikan nama)
+            </label>
             {fieldErrors.senderName?.[0] && (
               <p className="font-mono-nb mt-1 text-xs font-bold text-[#c81e6a]">
                 {fieldErrors.senderName[0]}

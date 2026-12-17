@@ -66,13 +66,17 @@ export async function POST(request: Request) {
   const coverImageEntry = formData.get("coverImage");
   const coverImageFile = coverImageEntry instanceof File ? coverImageEntry : null;
 
+  const isAnonymous = formData.get("isAnonymous") === "true";
+
   try {
     const article = await articleService.submitPublicArticle({
       title: String(formData.get("title") ?? ""),
       content: String(formData.get("content") ?? ""),
       category: String(formData.get("category") ?? "UMUM"),
       youtubeUrl: String(formData.get("youtubeUrl") ?? ""),
-      senderName: String(formData.get("senderName") ?? ""),
+      senderName: isAnonymous
+        ? "Anonim"
+        : String(formData.get("senderName") ?? ""),
       senderEmail: String(formData.get("senderEmail") ?? ""),
       senderPhone: String(formData.get("senderPhone") ?? ""),
       senderSocialPlatform: String(formData.get("senderSocialPlatform") ?? ""),

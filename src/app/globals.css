@@ -85,6 +85,9 @@
   border: var(--border);
   box-shadow: 4px 4px 0px var(--ink);
   border-radius: var(--radius);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -104,6 +107,9 @@
   border: var(--border);
   box-shadow: 4px 4px 0px var(--ink);
   border-radius: var(--radius);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -400,6 +406,11 @@
 }
 
 /* Sanitized Article HTML Content */
+.article-content {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .article-content p {
   margin-bottom: 1rem;
   line-height: 1.75;
