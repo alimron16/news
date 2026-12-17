@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { UiIcon } from "@/components/UiIcon";
 import {
   generateShareCardBlob,
   type ShareCardFormat,
@@ -153,7 +154,7 @@ export function ArticleShareBar({
     try {
       await navigator.clipboard?.writeText(url);
       recordShare();
-      showStatus("✓ LINK DISALIN");
+      showStatus("LINK DISALIN");
     } catch {
       showStatus("GAGAL SALIN");
     }
@@ -206,7 +207,7 @@ export function ArticleShareBar({
           });
           recordShare();
           showStatus(
-            format === "STORY" ? "✓ STORY DIBAGIKAN" : "✓ POST DIBAGIKAN"
+            format === "STORY" ? "STORY DIBAGIKAN" : "POST DIBAGIKAN"
           );
           setMenuOpen(false);
           return;
@@ -222,8 +223,8 @@ export function ArticleShareBar({
       recordShare();
       showStatus(
         format === "STORY"
-          ? "✓ STORY DIUNDUH + LINK DISALIN"
-          : "✓ POST DIUNDUH + CAPTION DISALIN"
+          ? "STORY DIUNDUH + LINK DISALIN"
+          : "POST DIUNDUH + CAPTION DISALIN"
       );
       setMenuOpen(false);
     } catch {
@@ -257,11 +258,13 @@ export function ArticleShareBar({
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-[2.5px] border-[#121212] bg-[#F6F1E3] p-3.5">
       {/* Stats Counter */}
       <div className="font-mono-nb flex flex-wrap items-center gap-2 text-xs font-bold text-[#121212]">
-        <span className="rounded-lg border-2 border-[#121212] bg-[#FFFDF7] px-2.5 py-1">
-          👁 {views.toLocaleString("id-ID")} DILIHAT
+        <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#121212] bg-[#FFFDF7] px-2.5 py-1">
+          <UiIcon name="eye" className="h-3.5 w-3.5" />
+          <span>{views.toLocaleString("id-ID")} DILIHAT</span>
         </span>
-        <span className="rounded-lg border-2 border-[#121212] bg-[#FFC837] px-2.5 py-1">
-          ↗ {shares.toLocaleString("id-ID")} DIBAGIKAN
+        <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#121212] bg-[#FFC837] px-2.5 py-1">
+          <UiIcon name="share" className="h-3.5 w-3.5" />
+          <span>{shares.toLocaleString("id-ID")} DIBAGIKAN</span>
         </span>
       </div>
 
@@ -274,7 +277,11 @@ export function ArticleShareBar({
           aria-haspopup="menu"
           className="nb-btn nb-btn-lime min-h-[36px] px-4 py-1.5 text-xs"
         >
-          <span>{statusLabel ?? "↗ BAGIKAN"}</span>
+          <UiIcon
+            name={statusLabel ? "check" : "share"}
+            className="h-3.5 w-3.5"
+          />
+          <span>{statusLabel ?? "BAGIKAN"}</span>
         </button>
 
         {menuOpen && (
@@ -289,7 +296,10 @@ export function ArticleShareBar({
               onClick={handleShareWhatsApp}
               className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#B8F227]"
             >
-              <span>💬 WhatsApp / Status</span>
+              <span className="inline-flex items-center gap-2">
+                <UiIcon name="whatsapp" className="h-4 w-4" />
+                <span>WhatsApp / Status</span>
+              </span>
               <span className="font-mono-nb text-[10px] opacity-70">LINK</span>
             </button>
 
@@ -299,7 +309,10 @@ export function ArticleShareBar({
               onClick={handleCopyLink}
               className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#FFC837]"
             >
-              <span>🔗 Salin Link</span>
+              <span className="inline-flex items-center gap-2">
+                <UiIcon name="link" className="h-4 w-4" />
+                <span>Salin Link</span>
+              </span>
               <span className="font-mono-nb text-[10px] opacity-70">COPY</span>
             </button>
 
@@ -312,10 +325,16 @@ export function ArticleShareBar({
               onClick={() => handleOneClickVisualShare("STORY")}
               className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#FF85B3] disabled:opacity-50"
             >
-              <span>
-                {busyFormat === "STORY"
-                  ? "⏳ Menyiapkan Story..."
-                  : "📱 IG / TikTok Story"}
+              <span className="inline-flex items-center gap-2">
+                <UiIcon
+                  name={busyFormat === "STORY" ? "loader" : "smartphone"}
+                  className="h-4 w-4"
+                />
+                <span>
+                  {busyFormat === "STORY"
+                    ? "Menyiapkan Story..."
+                    : "IG / TikTok Story"}
+                </span>
               </span>
               <span className="font-mono-nb text-[10px] opacity-70">9:16</span>
             </button>
@@ -327,10 +346,16 @@ export function ArticleShareBar({
               onClick={() => handleOneClickVisualShare("FEED")}
               className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#2CEAA3] disabled:opacity-50"
             >
-              <span>
-                {busyFormat === "FEED"
-                  ? "⏳ Menyiapkan Post..."
-                  : "🖼️ IG / TikTok Post"}
+              <span className="inline-flex items-center gap-2">
+                <UiIcon
+                  name={busyFormat === "FEED" ? "loader" : "image"}
+                  className="h-4 w-4"
+                />
+                <span>
+                  {busyFormat === "FEED"
+                    ? "Menyiapkan Post..."
+                    : "IG / TikTok Post"}
+                </span>
               </span>
               <span className="font-mono-nb text-[10px] opacity-70">4:5</span>
             </button>
@@ -343,7 +368,10 @@ export function ArticleShareBar({
               onClick={handleNativeShare}
               className="flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-bold text-[#121212] transition hover:bg-[#F6F1E3]"
             >
-              <span>↗ Lainnya (X / Telegram)</span>
+              <span className="inline-flex items-center gap-2">
+                <UiIcon name="share" className="h-4 w-4" />
+                <span>Lainnya (X / Telegram)</span>
+              </span>
               <span className="font-mono-nb text-[10px] opacity-70">APP</span>
             </button>
           </div>

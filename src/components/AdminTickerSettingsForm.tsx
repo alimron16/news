@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { updateSiteSettingsAction } from "@/actions/settings.actions";
+import { UiIcon } from "@/components/UiIcon";
 import type { SiteSettingsDTO } from "@/repositories/settings.repository";
 
 interface AdminTickerSettingsFormProps {
@@ -125,12 +126,15 @@ export function AdminTickerSettingsForm({
 
       {feedback && (
         <div
-          className={`font-mono-nb rounded-xl border-[3px] border-[#121212] p-3.5 text-xs font-bold shadow-[4px_4px_0px_#121212] ${
+          className={`font-mono-nb flex items-center gap-2 rounded-xl border-[3px] border-[#121212] p-3.5 text-xs font-bold shadow-[4px_4px_0px_#121212] ${
             feedback.type === "success" ? "bg-[#B8F227]" : "bg-[#FF5CA8]"
           }`}
         >
-          {feedback.type === "success" ? "✓ " : "⚠ "}
-          {feedback.text}
+          <UiIcon
+            name={feedback.type === "success" ? "check" : "alert"}
+            className="h-4 w-4"
+          />
+          <span>{feedback.text}</span>
         </div>
       )}
 
@@ -168,8 +172,9 @@ export function AdminTickerSettingsForm({
                   : "bg-[#FFFDF7] hover:bg-[#F6F1E3]"
               }`}
             >
-              <div className="font-mono-nb text-xs font-bold">
-                ⚡ OTOMATIS (AUTO)
+              <div className="font-mono-nb inline-flex items-center gap-1.5 text-xs font-bold">
+                <UiIcon name="zap" className="h-3.5 w-3.5" />
+                <span>OTOMATIS (AUTO)</span>
               </div>
               <p className="mt-1 text-xs text-neutral-800">
                 Otomatis mengambil 6 judul berita terpublikasi terbaru.
@@ -185,8 +190,9 @@ export function AdminTickerSettingsForm({
                   : "bg-[#FFFDF7] hover:bg-[#F6F1E3]"
               }`}
             >
-              <div className="font-mono-nb text-xs font-bold">
-                ✎ KALIMAT CUSTOM
+              <div className="font-mono-nb inline-flex items-center gap-1.5 text-xs font-bold">
+                <UiIcon name="edit" className="h-3.5 w-3.5" />
+                <span>KALIMAT CUSTOM</span>
               </div>
               <p className="mt-1 text-xs text-neutral-800">
                 Tulis sendiri pengumuman, breaking news, atau info khusus
@@ -207,7 +213,7 @@ export function AdminTickerSettingsForm({
             maxLength={600}
             value={tickerText}
             onChange={(e) => setTickerText(e.target.value)}
-            placeholder="Contoh: ⚡ BREAKING GARDU: Kirim liputan warga langsung tanpa login • Edisi Khusus Akhir Pekan •"
+            placeholder="Contoh: BREAKING GARDU: Kirim liputan warga langsung tanpa login • Edisi Khusus Akhir Pekan •"
             className="nb-input resize-y"
           />
           <p className="font-mono-nb mt-1 text-[11px] text-neutral-600">

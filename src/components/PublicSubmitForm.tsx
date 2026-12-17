@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useRef, useState } from "react";
+import { UiIcon } from "@/components/UiIcon";
 import { ARTICLE_CATEGORIES } from "@/lib/article-meta";
 import { SOCIAL_PLATFORMS } from "@/lib/social";
 
@@ -81,14 +82,16 @@ export function PublicSubmitForm({ turnstileSiteKey }: PublicSubmitFormProps) {
         className="nb-card space-y-5 p-6"
       >
         {error && (
-          <div className="font-mono-nb rounded-lg border-[2.5px] border-[#121212] bg-[#FF5CA8] p-3 text-xs font-bold text-[#121212] shadow-[3px_3px_0px_#121212]">
-            ⚠ {error}
+          <div className="font-mono-nb flex items-center gap-2 rounded-lg border-[2.5px] border-[#121212] bg-[#FF5CA8] p-3 text-xs font-bold text-[#121212] shadow-[3px_3px_0px_#121212]">
+            <UiIcon name="alert" className="h-4 w-4" />
+            <span>{error}</span>
           </div>
         )}
 
         {successMessage && (
-          <div className="font-mono-nb rounded-lg border-[2.5px] border-[#121212] bg-[#B8F227] p-3 text-xs font-bold text-[#121212] shadow-[3px_3px_0px_#121212]">
-            ✓ {successMessage}
+          <div className="font-mono-nb flex items-center gap-2 rounded-lg border-[2.5px] border-[#121212] bg-[#B8F227] p-3 text-xs font-bold text-[#121212] shadow-[3px_3px_0px_#121212]">
+            <UiIcon name="check" className="h-4 w-4" />
+            <span>{successMessage}</span>
           </div>
         )}
 

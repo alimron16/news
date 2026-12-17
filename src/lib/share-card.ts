@@ -204,7 +204,7 @@ export async function generateShareCardBlob(
   ctx.font = `800 ${isStory ? 26 : 24}px "IBM Plex Mono", monospace`;
   ctx.textBaseline = "middle";
   ctx.fillText(
-    "⚡ WARTA GARDU  •  INDEPENDEN · TERVERIFIKASI · ANTI-KAKU",
+    "WARTA GARDU  •  INDEPENDEN · TERVERIFIKASI · ANTI-KAKU",
     54,
     topBarH / 2
   );
@@ -295,7 +295,7 @@ export async function generateShareCardBlob(
     ctx.fillStyle = "#121212";
     ctx.font = `900 ${isStory ? 34 : 28}px "IBM Plex Mono", monospace`;
     ctx.textBaseline = "middle";
-    ctx.fillText("★ KABAR PILIHAN REDAKSI", innerX + 32, cursorY + bannerH / 2);
+    ctx.fillText("KABAR PILIHAN REDAKSI", innerX + 32, cursorY + bannerH / 2);
     cursorY += bannerH + (isStory ? 38 : 28);
   }
 

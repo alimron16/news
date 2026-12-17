@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AdSlotCard } from "@/components/AdSlotCard";
 import { ArticleShareBar } from "@/components/ArticleShareBar";
 import { AuthorSocialBadge } from "@/components/AuthorSocialBadge";
+import { UiIcon } from "@/components/UiIcon";
 import {
   ARTICLE_CATEGORIES,
   getCategoryMeta,
@@ -244,9 +245,7 @@ export function PublicNewsFeed({
         </div>
 
         <div className="nb-search-pill w-full md:max-w-xs">
-          <span className="mr-2 text-sm" aria-hidden="true">
-            🔍
-          </span>
+          <UiIcon name="search" className="mr-2 h-4 w-4 text-[#121212]" />
           <input
             type="search"
             value={query}
@@ -258,10 +257,10 @@ export function PublicNewsFeed({
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="font-mono-nb ml-1 cursor-pointer text-xs font-bold text-[#121212]"
+              className="ml-1 inline-flex cursor-pointer items-center text-[#121212]"
               aria-label="Hapus pencarian"
             >
-              ✕
+              <UiIcon name="close" className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
@@ -317,9 +316,15 @@ export function PublicNewsFeed({
                       >
                         {getCategoryMeta(heroMain.category).label}
                       </span>
-                      <span className="nb-tag bg-[#FFFDF7]">★ SOROTAN UTAMA</span>
+                      <span className="nb-tag inline-flex items-center gap-1 bg-[#FFFDF7]">
+                        <UiIcon name="star" className="h-3 w-3" />
+                        <span>SOROTAN UTAMA</span>
+                      </span>
                       {heroMain.hasVideo && (
-                        <span className="nb-tag bg-[#FF5CA8]">▶ VIDEO</span>
+                        <span className="nb-tag inline-flex items-center gap-1 bg-[#FF5CA8]">
+                          <UiIcon name="play" className="h-3 w-3" />
+                          <span>VIDEO</span>
+                        </span>
                       )}
                     </div>
                     <span className="font-mono-nb text-xs font-bold">
@@ -367,9 +372,15 @@ export function PublicNewsFeed({
                       handle={heroMain.senderSocialHandle}
                       compact
                     />
-                    <span className="font-mono-nb text-[11px] font-bold opacity-80">
-                      👁 {getStats(heroMain).viewCount} · ↗{" "}
-                      {getStats(heroMain).shareCount}
+                    <span className="font-mono-nb inline-flex items-center gap-2 text-[11px] font-bold opacity-80">
+                      <span className="inline-flex items-center gap-1">
+                        <UiIcon name="eye" className="h-3.5 w-3.5" />
+                        {getStats(heroMain).viewCount}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <UiIcon name="share" className="h-3 w-3" />
+                        {getStats(heroMain).shareCount}
+                      </span>
                     </span>
                   </div>
                   <button
@@ -432,8 +443,9 @@ export function PublicNewsFeed({
                                 {catMeta.label}
                               </span>
                               {item.hasVideo && (
-                                <span className="nb-tag bg-[#FF5CA8]">
-                                  ▶ VIDEO
+                                <span className="nb-tag inline-flex items-center gap-1 bg-[#FF5CA8]">
+                                  <UiIcon name="play" className="h-3 w-3" />
+                                  <span>VIDEO</span>
                                 </span>
                               )}
                             </div>
@@ -478,9 +490,15 @@ export function PublicNewsFeed({
                               handle={item.senderSocialHandle}
                               compact
                             />
-                            <span className="font-mono-nb text-[11px] opacity-75">
-                              👁 {getStats(item).viewCount} · ↗{" "}
-                              {getStats(item).shareCount}
+                            <span className="font-mono-nb inline-flex items-center gap-2 text-[11px] opacity-75">
+                              <span className="inline-flex items-center gap-1">
+                                <UiIcon name="eye" className="h-3.5 w-3.5" />
+                                {getStats(item).viewCount}
+                              </span>
+                              <span className="inline-flex items-center gap-1">
+                                <UiIcon name="share" className="h-3 w-3" />
+                                {getStats(item).shareCount}
+                              </span>
                             </span>
                           </div>
                           <button
@@ -528,7 +546,10 @@ export function PublicNewsFeed({
                               {catMeta.label}
                             </span>
                             {article.hasVideo && (
-                              <span className="nb-tag bg-[#FF5CA8]">▶ VIDEO</span>
+                              <span className="nb-tag inline-flex items-center gap-1 bg-[#FF5CA8]">
+                                <UiIcon name="play" className="h-3 w-3" />
+                                <span>VIDEO</span>
+                              </span>
                             )}
                           </div>
                           <span className="font-mono-nb text-xs opacity-80">
@@ -576,9 +597,15 @@ export function PublicNewsFeed({
                             handle={article.senderSocialHandle}
                             compact
                           />
-                          <span className="font-mono-nb text-[11px] opacity-75">
-                            👁 {getStats(article).viewCount} · ↗{" "}
-                            {getStats(article).shareCount}
+                          <span className="font-mono-nb inline-flex items-center gap-2 text-[11px] opacity-75">
+                            <span className="inline-flex items-center gap-1">
+                              <UiIcon name="eye" className="h-3.5 w-3.5" />
+                              {getStats(article).viewCount}
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <UiIcon name="share" className="h-3 w-3" />
+                              {getStats(article).shareCount}
+                            </span>
                           </span>
                         </div>
                         <button
@@ -622,7 +649,10 @@ export function PublicNewsFeed({
                   {getCategoryMeta(activeArticle.category).label}
                 </span>
                 {activeArticle.hasVideo && (
-                  <span className="nb-tag bg-[#FF5CA8]">▶ VIDEO</span>
+                  <span className="nb-tag inline-flex items-center gap-1 bg-[#FF5CA8]">
+                    <UiIcon name="play" className="h-3 w-3" />
+                    <span>VIDEO</span>
+                  </span>
                 )}
                 <span className="font-mono-nb hidden text-xs font-bold md:inline">
                   {activeArticle.publishedAtFullLabel}
@@ -702,15 +732,24 @@ export function PublicNewsFeed({
                   className="overflow-hidden rounded-xl border-[3px] border-[#121212] bg-[#121212] shadow-[5px_5px_0px_#121212]"
                 >
                   <div className="font-mono-nb flex flex-wrap items-center justify-between gap-2 border-b-[2.5px] border-[#121212] bg-[#FF5CA8] px-3.5 py-2 text-xs font-bold text-[#121212]">
-                    <span>▶ VIDEO LIPUTAN YOUTUBE</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <UiIcon name="play" className="h-3.5 w-3.5" />
+                      <span>VIDEO LIPUTAN YOUTUBE</span>
+                    </span>
                     {activeArticle.youtubeChannelUrl ? (
                       <a
                         href={activeArticle.youtubeChannelUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="truncate rounded-md border-2 border-[#121212] bg-[#FFFDF7] px-2 py-0.5 text-[11px] hover:bg-[#FFC837]"
+                        className="inline-flex items-center gap-1 truncate rounded-md border-2 border-[#121212] bg-[#FFFDF7] px-2 py-0.5 text-[11px] hover:bg-[#FFC837]"
                       >
-                        KANAL: {(activeArticle.youtubeChannelName ?? "YOUTUBE").toUpperCase()} ↗
+                        <span>
+                          KANAL:{" "}
+                          {(
+                            activeArticle.youtubeChannelName ?? "YOUTUBE"
+                          ).toUpperCase()}
+                        </span>
+                        <UiIcon name="external" className="h-3 w-3" />
                       </a>
                     ) : (
                       <span className="truncate rounded-md border-2 border-[#121212] bg-[#FFFDF7] px-2 py-0.5 text-[11px]">

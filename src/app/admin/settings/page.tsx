@@ -14,8 +14,8 @@ export default async function AdminSettingsPage() {
 
   const sampleAutoText =
     latestArticles.length > 0
-      ? latestArticles.map((a) => `⚡ ${a.title}`).join("  •  ") + "  •  "
-      : "⚡ BREAKING GARDU: Kirim berita warga tanpa perlu login • Moderasi transparan oleh tim redaksi •";
+      ? latestArticles.map((a) => `BREAKING: ${a.title}`).join("  •  ") + "  •  "
+      : "BREAKING GARDU: Kirim berita warga tanpa perlu login • Moderasi transparan oleh tim redaksi •";
 
   return (
     <div className="min-h-screen">

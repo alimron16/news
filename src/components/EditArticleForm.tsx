@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { updateArticleAction } from "@/actions/article.actions";
+import { UiIcon } from "@/components/UiIcon";
 import {
   ARTICLE_CATEGORIES,
   ARTICLE_PLACEMENTS,
@@ -85,12 +86,15 @@ export function EditArticleForm({ article }: EditArticleFormProps) {
 
       {feedback && (
         <div
-          className={`font-mono-nb rounded-lg border-[2.5px] border-[#121212] p-3 text-xs font-bold shadow-[3px_3px_0px_#121212] ${
+          className={`font-mono-nb flex items-center gap-2 rounded-lg border-[2.5px] border-[#121212] p-3 text-xs font-bold shadow-[3px_3px_0px_#121212] ${
             feedback.type === "success" ? "bg-[#B8F227]" : "bg-[#FF5CA8]"
           }`}
         >
-          {feedback.type === "success" ? "✓ " : "⚠ "}
-          {feedback.text}
+          <UiIcon
+            name={feedback.type === "success" ? "check" : "alert"}
+            className="h-4 w-4"
+          />
+          <span>{feedback.text}</span>
         </div>
       )}
 

@@ -17,6 +17,7 @@ import {
   updateArticleSlotAction,
 } from "@/actions/article.actions";
 import { AuthorSocialBadge } from "@/components/AuthorSocialBadge";
+import { UiIcon } from "@/components/UiIcon";
 import {
   ARTICLE_CATEGORIES,
   ARTICLE_PLACEMENTS,
@@ -273,7 +274,13 @@ export function AdminModerationDashboard({
             onClick={() => setShowCreateForm((v) => !v)}
             className={`nb-btn ${showCreateForm ? "nb-btn-pink" : "nb-btn-lime"}`}
           >
-            {showCreateForm ? "✕ TUTUP FORM" : "＋ BUAT BERITA MANUAL"}
+            <UiIcon
+              name={showCreateForm ? "close" : "plus"}
+              className="h-4 w-4"
+            />
+            <span>
+              {showCreateForm ? "TUTUP FORM" : "BUAT BERITA MANUAL"}
+            </span>
           </button>
         )}
       </div>
@@ -311,12 +318,15 @@ export function AdminModerationDashboard({
 
       {feedback && (
         <div
-          className={`font-mono-nb rounded-xl border-[3px] border-[#121212] p-3.5 text-xs font-bold shadow-[4px_4px_0px_#121212] ${
+          className={`font-mono-nb flex items-center gap-2 rounded-xl border-[3px] border-[#121212] p-3.5 text-xs font-bold shadow-[4px_4px_0px_#121212] ${
             feedback.type === "success" ? "bg-[#B8F227]" : "bg-[#FF5CA8]"
           }`}
         >
-          {feedback.type === "success" ? "✓ " : "⚠ "}
-          {feedback.text}
+          <UiIcon
+            name={feedback.type === "success" ? "check" : "alert"}
+            className="h-4 w-4"
+          />
+          <span>{feedback.text}</span>
         </div>
       )}
 
@@ -502,9 +512,7 @@ export function AdminModerationDashboard({
         </div>
 
         <div className="nb-search-pill w-full md:max-w-xs">
-          <span className="mr-2 text-sm" aria-hidden="true">
-            🔍
-          </span>
+          <UiIcon name="search" className="mr-2 h-4 w-4 text-[#121212]" />
           <input
             type="search"
             value={searchQuery}
@@ -560,7 +568,10 @@ export function AdminModerationDashboard({
                           SLOT: {placementMeta.shortLabel}
                         </span>
                         {article.hasVideo && (
-                          <span className="nb-tag bg-[#FF5CA8]">▶ VIDEO</span>
+                          <span className="nb-tag inline-flex items-center gap-1 bg-[#FF5CA8]">
+                            <UiIcon name="play" className="h-3 w-3" />
+                            <span>VIDEO</span>
+                          </span>
                         )}
                         <span className="font-mono-nb text-xs opacity-75">
                           {article.createdAt}
@@ -585,8 +596,15 @@ export function AdminModerationDashboard({
                           handle={article.senderSocialHandle}
                           compact
                         />
-                        <span className="font-bold">
-                          👁 {article.viewCount} · ↗ {article.shareCount}
+                        <span className="inline-flex items-center gap-2 font-bold">
+                          <span className="inline-flex items-center gap-1">
+                            <UiIcon name="eye" className="h-3.5 w-3.5" />
+                            {article.viewCount}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <UiIcon name="share" className="h-3 w-3" />
+                            {article.shareCount}
+                          </span>
                         </span>
                       </div>
 
@@ -619,7 +637,8 @@ export function AdminModerationDashboard({
                         onClick={() => openSlotPanel(article, "publish")}
                         className="nb-btn nb-btn-lime px-3 py-1.5 text-xs"
                       >
-                        ✓ ACC &amp; PILIH SLOT
+                        <UiIcon name="check" className="h-3.5 w-3.5" />
+                        <span>ACC &amp; PILIH SLOT</span>
                       </button>
                     )}
 
@@ -647,7 +666,8 @@ export function AdminModerationDashboard({
                         }}
                         className="nb-btn nb-btn-amber px-3 py-1.5 text-xs"
                       >
-                        ✕ REJECT
+                        <UiIcon name="close" className="h-3.5 w-3.5" />
+                        <span>REJECT</span>
                       </button>
                     )}
 

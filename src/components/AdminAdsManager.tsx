@@ -4,6 +4,7 @@ import type { AdSlot, AdType } from "@prisma/client";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveAdSlotAction } from "@/actions/ad.actions";
+import { UiIcon } from "@/components/UiIcon";
 import type { AdBannerDTO } from "@/repositories/ad.repository";
 
 interface AdminAdsManagerProps {
@@ -106,12 +107,15 @@ function AdSlotEditorCard({
       <div className="space-y-5 p-6">
         {feedback && (
           <div
-            className={`font-mono-nb rounded-lg border-[2.5px] border-[#121212] p-3 text-xs font-bold shadow-[3px_3px_0px_#121212] ${
+            className={`font-mono-nb flex items-center gap-2 rounded-lg border-[2.5px] border-[#121212] p-3 text-xs font-bold shadow-[3px_3px_0px_#121212] ${
               feedback.type === "success" ? "bg-[#B8F227]" : "bg-[#FF5CA8]"
             }`}
           >
-            {feedback.type === "success" ? "✓ " : "⚠ "}
-            {feedback.text}
+            <UiIcon
+              name={feedback.type === "success" ? "check" : "alert"}
+              className="h-4 w-4"
+            />
+            <span>{feedback.text}</span>
           </div>
         )}
 
@@ -147,8 +151,9 @@ function AdSlotEditorCard({
                   : "bg-[#FFFDF7] hover:bg-[#F6F1E3]"
               }`}
             >
-              <div className="font-mono-nb text-xs font-bold">
-                🖼 UPLOAD BANNER MANUAL
+              <div className="font-mono-nb inline-flex items-center gap-1.5 text-xs font-bold">
+                <UiIcon name="image" className="h-4 w-4" />
+                <span>UPLOAD BANNER MANUAL</span>
               </div>
               <p className="mt-1 text-xs text-neutral-800">
                 Upload gambar banner (JPG/PNG/WEBP) + link tujuan sponsor.
@@ -164,8 +169,9 @@ function AdSlotEditorCard({
                   : "bg-[#FFFDF7] hover:bg-[#F6F1E3]"
               }`}
             >
-              <div className="font-mono-nb text-xs font-bold">
-                &lt;/&gt; SCRIPT IKLAN (ADSENSE / HTML)
+              <div className="font-mono-nb inline-flex items-center gap-1.5 text-xs font-bold">
+                <UiIcon name="code" className="h-4 w-4" />
+                <span>SCRIPT IKLAN (ADSENSE / HTML)</span>
               </div>
               <p className="mt-1 text-xs text-neutral-800">
                 Tempel kode script iklan; dirender aman dalam sandboxed iframe.

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { logoutAdminAction } from "@/actions/admin.actions";
+import { UiIcon } from "@/components/UiIcon";
 import { hasPermission, type RoleName } from "@/lib/permissions";
 
 export interface AdminNavUser {
@@ -98,7 +99,10 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
       {/* Admin Running Strip */}
       <div className="nb-ticker-wrap" aria-label="Status panel redaksi">
         <div className="font-mono-nb mx-auto flex max-w-[1180px] items-center justify-between gap-2 px-3 text-[11px] font-bold sm:px-4 sm:text-xs">
-          <span className="truncate">⚡ MEJA REDAKSI WARTA GARDU</span>
+          <span className="inline-flex items-center gap-1.5 truncate">
+            <UiIcon name="zap" className="h-3.5 w-3.5" />
+            <span className="truncate">MEJA REDAKSI WARTA GARDU</span>
+          </span>
           <span className="hidden sm:inline">
             LOGIN SEBAGAI: {admin.name.toUpperCase()} ({admin.role})
           </span>
@@ -151,7 +155,7 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
               aria-label="Buka menu admin"
               className="nb-btn nb-btn-amber lg:hidden"
             >
-              <span>☰</span>
+              <UiIcon name="menu" className="h-4 w-4" />
               <span className="hidden sm:inline">MENU</span>
             </button>
 
@@ -193,7 +197,7 @@ export function AdminNav({ admin, activePath }: AdminNavProps) {
               aria-label="Tutup menu"
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-[2.5px] border-[#121212] bg-[#FF5CA8] text-lg font-bold shadow-[3px_3px_0px_#121212]"
             >
-              ✕
+              <UiIcon name="close" className="h-4 w-4" />
             </button>
           </div>
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { UiIcon } from "@/components/UiIcon";
 import { ARTICLE_CATEGORIES } from "@/lib/article-meta";
 import type { SiteSettingsDTO } from "@/repositories/settings.repository";
 
@@ -33,8 +34,8 @@ export function PublicHeader({
 
   const autoText =
     tickerHeadlines.length > 0
-      ? tickerHeadlines.map((t) => `⚡ ${t}`).join("  •  ") + "  •  "
-      : "⚡ BREAKING GARDU: Kirim berita terverifikasi langsung dari warga tanpa perlu login • Moderasi transparan oleh tim redaksi •";
+      ? tickerHeadlines.map((t) => `BREAKING: ${t}`).join("  •  ") + "  •  "
+      : "BREAKING GARDU: Kirim berita terverifikasi langsung dari warga tanpa perlu login • Moderasi transparan oleh tim redaksi •";
 
   const tickerText =
     tickerSettings.tickerMode === "CUSTOM" &&
@@ -77,7 +78,7 @@ export function PublicHeader({
 
           <div className="flex items-center gap-2 sm:gap-2.5">
             <Link href="/kirim-berita" className="nb-btn nb-btn-lime">
-              <span>＋</span>
+              <UiIcon name="plus" className="h-4 w-4" />
               <span className="hidden sm:inline">KIRIM BERITA</span>
               <span className="sm:hidden">KIRIM</span>
             </Link>
@@ -87,7 +88,7 @@ export function PublicHeader({
               aria-label="Buka menu navigasi"
               className="nb-btn nb-btn-amber"
             >
-              <span>☰</span>
+              <UiIcon name="menu" className="h-4 w-4" />
               <span className="hidden xs:inline sm:inline">MENU</span>
             </button>
           </div>
@@ -123,7 +124,7 @@ export function PublicHeader({
               aria-label="Tutup menu"
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border-[2.5px] border-[#121212] bg-[#FF5CA8] text-lg font-bold shadow-[3px_3px_0px_#121212]"
             >
-              ✕
+              <UiIcon name="close" className="h-4 w-4" />
             </button>
           </div>
 
@@ -158,11 +159,11 @@ export function PublicHeader({
                 <span className="font-mono-nb inline-flex items-center gap-1 rounded-full bg-[#121212] px-2.5 py-0.5 text-[0.72rem] text-[#FFFDF7]">
                   <span>{ARTICLE_CATEGORIES.length}</span>
                   <span
-                    className={`inline-block transition-transform duration-150 ${
+                    className={`inline-flex transition-transform duration-150 ${
                       categoryMenuOpen ? "rotate-180" : ""
                     }`}
                   >
-                    ▾
+                    <UiIcon name="chevronDown" className="h-3.5 w-3.5" />
                   </span>
                 </span>
               </button>

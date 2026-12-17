@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { loginAdminAction, type LoginState } from "@/actions/auth.actions";
+import { UiIcon } from "@/components/UiIcon";
 
 interface AdminLoginFormProps {
   callbackUrl: string;
@@ -20,8 +21,9 @@ export function AdminLoginForm({ callbackUrl }: AdminLoginFormProps) {
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
 
       {state.error && (
-        <div className="font-mono-nb rounded-lg border-[2.5px] border-[#121212] bg-[#FF5CA8] p-3 text-xs font-bold text-[#121212] shadow-[3px_3px_0px_#121212]">
-          ⚠ {state.error}
+        <div className="font-mono-nb flex items-center gap-2 rounded-lg border-[2.5px] border-[#121212] bg-[#FF5CA8] p-3 text-xs font-bold text-[#121212] shadow-[3px_3px_0px_#121212]">
+          <UiIcon name="alert" className="h-4 w-4" />
+          <span>{state.error}</span>
         </div>
       )}
 

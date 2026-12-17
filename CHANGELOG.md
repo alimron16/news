@@ -58,6 +58,9 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 - Memperbaiki `prisma/seed.ts` agar menjalankan ulang `npm run db:seed` otomatis mengisi `youtubeUrl` pada artikel seeder yang sudah ada, serta menambahkan contoh embed video YouTube ke 3 artikel `PUBLISHED` (`HERO_MAIN`, `HERO_SIDE`, dan `FEED`).
 
 ### Changed
+- **Penggantian Seluruh Emoticon/Emoji menjadi Ikon SVG Konsisten (`src/components/UiIcon.tsx`):**
+  - Membuat komponen ikon SVG reusable `UiIcon` (`search`, `eye`, `share`, `external`, `whatsapp`, `link`, `smartphone`, `image`, `loader`, `zap`, `star`, `play`, `menu`, `close`, `plus`, `check`, `alert`, `edit`, `chevronDown`, `code`).
+  - Mengganti seluruh emoticon/emoji (`🔍`, `👁`, `💬`, `🔗`, `📱`, `🖼️`, `⏳`, `⚡`, `★`, `⚠`, `✓`, `☰`, `✕`, `▶`, dll.) di seluruh halaman publik, panel admin, dan kartu share Canvas agar tampilan konsisten lintas perangkat.
 - Menghapus tombol **`TUTUP ARTIKEL`** yang redundan di pojok kanan bawah Reader Popup Modal (`PublicNewsFeed.tsx`) karena tombol `TUTUP [X]` sudah tersedia di sticky header atas.
 - Mengganti strip kategori slide horizontal di mobile (`PublicNewsFeed.tsx`) menjadi **dropdown kategori yang jelas (`RUBRIK: SEMUA`)** di layar `< 768px` agar seluruh rubrik langsung terlihat dalam 1 ketukan (chip kategori tetap tampil di tablet/desktop).
 - Menyederhanakan tombol bagikan berita di `ArticleShareBar.tsx` menjadi 1 tombol **`↗ BAGIKAN`** berbasis native Web Share API (`navigator.share`, dengan fallback salin link otomatis di desktop yang belum mendukung) dan menghapus tombol `SALIN LINK` duplikat di header Reader Modal (`PublicNewsFeed.tsx`).
