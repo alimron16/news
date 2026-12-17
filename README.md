@@ -1,30 +1,49 @@
-# Portal Berita (Next.js App Router + Prisma + PostgreSQL)
+# WARTA GARDU — Portal Berita Production-Ready
 
-Pondasi portal berita **production-ready** dengan arsitektur **Clean Architecture (Layered / Ports & Adapters)**, **RBAC + Permission-Based Access Control (PBAC)** terpusat, **Defense-in-Depth Security**, **Audit Logging**, dan **Storage Abstraction**.
+Portal berita **production-ready** dengan desain **Neo-Brutalist Editorial**, arsitektur **Clean Architecture (Layered / Ports & Adapters)**, **RBAC + Permission-Based Access Control (PBAC)** terpusat, **Defense-in-Depth Security**, **Audit Logging**, dan **Storage Abstraction** menggunakan **Next.js App Router + TypeScript + Prisma ORM (PostgreSQL) + Auth.js v5**.
 
 ---
 
 ## Fitur Utama
 
-* **Publik (Tanpa Login):**
-  * Membaca berita terpublikasi (`PUBLISHED`) di `/` dan `/berita/[slug]` dengan **ISR** + on-demand `revalidatePath`.
-  * Mengirim berita melalui `/kirim-berita` tanpa akun — semua kiriman publik **dipaksa berstatus `PENDING`** di sisi backend.
-* **Multi-Admin (`/admin`):**
-  * Autentikasi Auth.js v5 (`Credentials` + `bcryptjs`), cookie `HttpOnly`/`Secure`/`SameSite=Lax`, dan verifikasi live `isActive === true` ke PostgreSQL.
-  * Moderasi berita: filter `PENDING`/`PUBLISHED`/`REJECTED`, ACC/Publish, Reject dengan catatan, Edit, Hapus (termasuk file gambar), dan Upload berita manual.
-  * Manajemen akun admin & role (`/admin/users`) serta Audit Log aktivitas (`/admin/logs`).
-* **Keamanan Berlapis:**
-  * Rate limiting per IP (maks. 5 kiriman/jam → `429 Too Many Requests`).
-  * Dukungan **Cloudflare Turnstile** (aktif otomatis saat `TURNSTILE_SECRET_KEY` diisi).
-  * Validasi gambar ketat: ekstensi + MIME + **magic-bytes** (`JPEG`/`PNG`/`WEBP`) + maks. 2 MB + rename UUID di luar `public/`.
-  * Sanitasi HTML anti-XSS (`isomorphic-dompurify`) dan validasi Zod end-to-end.
+### Portal Publik (Tanpa Login)
+* **Beranda Editorial (`/`):**
+  * **Running Headline Ticker** di bagian atas yang dapat dikustomisasi kalimat, warna, dan kecepatannya dari panel admin.
+  * **Filter Kategori Rubrik** (`Politik`, `Olahraga`, `Teknologi`, `Budaya`, `Sains`, `Umum`) + **Live Search**.
+  * **Hero Spotlight Grid (`1.5fr 1fr`):** Sorotan Utama (`HERO_MAIN`), 2 Slot Kanan (otomatis menampilkan **Iklan Aktif** atau fallback ke berita **Sorotan Samping `HERO_SIDE`**), serta **Grid Berita 3 Kolom (`FEED`)**.
+  * **Wide Reader Popup Modal (`max-w-6xl`):** Membaca berita lengkap, menonton **Embed Video YouTube 16:9**, dan menyalin link share langsung dari popup tanpa pindah halaman (route `/berita/[slug]` tetap tersedia untuk link share & SEO dengan ISR).
+* **Kirim Berita Warga (`/kirim-berita`):**
+  * Publik dapat mengirim berita + memilih kategori + upload gambar sampul (JPG/PNG/WEBP ≤ 2 MB) + link video YouTube (opsional) tanpa membuat akun.
+  * Semua kiriman publik **wajib dipaksa `status: PENDING` dan `placement: FEED`** di sisi backend.
+
+### Panel Redaksi Multi-Admin (`/admin`)
+* **Moderasi Artikel (`/admin`):**
+  * KPI Summary Strip (`PENDING`, `PUBLISHED`, `REJECTED`), filter status, dan live search.
+  * **ACC & Pilih Slot:** Admin menentukan **Kategori** dan **Posisi Card Beranda** (`Sorotan Utama`, `Sorotan Samping`, `Grid Reguler`) langsung saat mempublikasikan atau memindahkan slot berita tayang.
+  * Reject dengan catatan wajib, Edit lengkap (`/admin/articles/[id]/edit`), Hapus permanen (termasuk file gambar), dan Upload berita manual.
+* **Manajemen Slot Iklan (`/admin/ads` — khusus `ads:manage`):**
+  * Mengelola **Slot Kanan Atas (`HERO_AD_1`)** & **Slot Kanan Bawah (`HERO_AD_2`)**.
+  * Mendukung **Upload Banner Gambar Manual** (dengan link sponsor tervalidasi) maupun **Script Iklan** (AdSense/HTML) yang dieksekusi aman di dalam **sandboxed iframe** tanpa `allow-same-origin`.
+* **Custom Running Text (`/admin/settings` — khusus `settings:manage`):**
+  * Live Preview, toggle aktif/nonaktif, mode **Otomatis** (judul berita terbaru) atau **Kalimat Custom**, preset style, color picker (hex tervalidasi), dan slider kecepatan scroll.
+* **Manajemen Admin & Role (`/admin/users` — khusus `admin:manage`):**
+  * Tambah admin, ubah role (`SUPER_ADMIN`, `EDITOR`, `STAFF`), dan aktif/nonaktifkan akun secara instan.
+* **Audit Log (`/admin/logs` — khusus `audit:read`):**
+  * Mencatat setiap aksi penting admin (`ARTICLE_*`, `ADMIN_*`, `SETTINGS_UPDATE`, `AD_UPDATE`) lengkap dengan aktor, target, metadata, dan waktu.
+
+### Keamanan Berlapis (Defense-in-Depth)
+* Edge Middleware proteksi `/admin/*` + verifikasi live `isActive === true` & role ke PostgreSQL di setiap request.
+* Rate limiting per IP pada endpoint publik (maks. 5 kiriman/jam → `429 Too Many Requests` + `Retry-After`).
+* Dukungan **Cloudflare Turnstile** (aktif otomatis saat `TURNSTILE_SECRET_KEY` terisi).
+* Validasi gambar ketat: ekstensi + MIME + **magic-bytes** (`JPEG`/`PNG`/`WEBP`) + maks. 2 MB + rename UUID di luar `public/`.
+* Sanitasi HTML anti-XSS (`isomorphic-dompurify`), parser YouTube ketat (`youtube-nocookie.com`), validasi URL iklan, serta **HTTP Security Headers** (`CSP`, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`) di `next.config.ts`.
 
 ---
 
 ## Prasyarat
 
 * **Node.js** ≥ 20.x
-* **PostgreSQL** ≥ 14.x (lokal atau Docker)
+* **PostgreSQL** ≥ 14.x (lokal, Docker, atau cloud seperti Supabase/Neon)
 * **npm** ≥ 10.x
 
 ---
@@ -39,13 +58,13 @@ npm install
 
 ### 2. Konfigurasi Environment Variable
 
-Salin file template `.env.example` menjadi `.env`:
+Salin `.env.example` menjadi `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-Lalu sesuaikan isi `.env`:
+Lalu sesuaikan isi `.env` (khususnya `DATABASE_URL`, `AUTH_SECRET`, dan akun `SEED_SUPER_ADMIN_*`):
 
 ```env
 DATABASE_URL="postgresql://postgres:postgres@localhost:5432/news_portal?schema=public"
@@ -71,15 +90,19 @@ SEED_SUPER_ADMIN_NAME="Super Admin"
 > openssl rand -base64 32
 > ```
 
-### 3. Generate Prisma Client, Migrasi Database & Seed `SUPER_ADMIN`
+### 3. Generate Prisma Client, Migrasi & Seed Data Awal
 
-Pastikan PostgreSQL sudah berjalan dan database `news_portal` tersedia, lalu jalankan:
+Pastikan PostgreSQL sudah berjalan, lalu jalankan:
 
 ```bash
 npm run db:generate
-npm run db:migrate -- --name init
+npm run db:migrate
 npm run db:seed
 ```
+
+Perintah `npm run db:seed` secara idempoten akan membuat:
+* 1 akun `SUPER_ADMIN` sesuai `.env`
+* 9 artikel contoh (`6 PUBLISHED` termasuk 3 artikel dengan embed YouTube, `2 PENDING` untuk uji moderasi, dan `1 REJECTED`)
 
 ### 4. Jalankan Server Development
 
@@ -87,18 +110,16 @@ npm run db:seed
 npm run dev
 ```
 
-Buka di browser:
-
 | Halaman | URL | Akses |
 | :--- | :--- | :--- |
 | Beranda Berita | `http://localhost:3000` | Publik |
 | Form Kirim Berita | `http://localhost:3000/kirim-berita` | Publik (tanpa login) |
 | Login Admin | `http://localhost:3000/admin/login` | Admin |
 | Dashboard Moderasi | `http://localhost:3000/admin` | Admin (`article:read`) |
+| Manajemen Slot Iklan | `http://localhost:3000/admin/ads` | `SUPER_ADMIN` (`ads:manage`) |
+| Custom Running Text | `http://localhost:3000/admin/settings` | `SUPER_ADMIN` / `EDITOR` (`settings:manage`) |
 | Manajemen Admin | `http://localhost:3000/admin/users` | `SUPER_ADMIN` (`admin:manage`) |
 | Audit Log | `http://localhost:3000/admin/logs` | `SUPER_ADMIN` (`audit:read`) |
-
-Login awal menggunakan `SEED_SUPER_ADMIN_EMAIL` dan `SEED_SUPER_ADMIN_PASSWORD` dari `.env`.
 
 ---
 
@@ -110,11 +131,11 @@ Login awal menggunakan `SEED_SUPER_ADMIN_EMAIL` dan `SEED_SUPER_ADMIN_PASSWORD` 
 | `npm run build` | Build produksi Next.js |
 | `npm run start` | Menjalankan server produksi hasil build |
 | `npm run typecheck` | Menjalankan `tsc --noEmit` (wajib 0 error) |
-| `npm test` | Menjalankan unit test (RBAC, XSS, Magic-Bytes, Rate Limit) |
+| `npm test` | Menjalankan 18 unit tests (RBAC, XSS, Magic-Bytes, Rate Limit, YouTube, Ads, Settings) |
 | `npm run db:generate` | Generate Prisma Client |
 | `npm run db:migrate` | Menjalankan migrasi Prisma di development |
 | `npm run db:deploy` | Menjalankan migrasi Prisma di produksi |
-| `npm run db:seed` | Seed akun `SUPER_ADMIN` awal |
+| `npm run db:seed` | Seed akun `SUPER_ADMIN` dan 9 artikel contoh |
 | `npm run db:studio` | Membuka Prisma Studio |
 
 ---
@@ -123,8 +144,8 @@ Login awal menggunakan `SEED_SUPER_ADMIN_EMAIL` dan `SEED_SUPER_ADMIN_PASSWORD` 
 
 | Role | Permissions |
 | :--- | :--- |
-| `SUPER_ADMIN` | `article:read`, `article:create`, `article:edit`, `article:publish`, `article:reject`, `article:delete`, `admin:manage`, `audit:read` |
-| `EDITOR` | `article:read`, `article:create`, `article:edit`, `article:publish`, `article:reject` |
+| `SUPER_ADMIN` | `article:read`, `article:create`, `article:edit`, `article:publish`, `article:reject`, `article:delete`, `admin:manage`, `audit:read`, `settings:manage`, `ads:manage` |
+| `EDITOR` | `article:read`, `article:create`, `article:edit`, `article:publish`, `article:reject`, `settings:manage` |
 | `STAFF` | `article:read`, `article:create` |
 
 ---

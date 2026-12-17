@@ -38,6 +38,7 @@ Semua perubahan penting pada proyek **Portal Berita** wajib dicatat di file ini 
 - Memperbaiki `prisma/seed.ts` agar menjalankan ulang `npm run db:seed` otomatis mengisi `youtubeUrl` pada artikel seeder yang sudah ada, serta menambahkan contoh embed video YouTube ke 3 artikel `PUBLISHED` (`HERO_MAIN`, `HERO_SIDE`, dan `FEED`).
 
 ### Changed
+- Memperbarui [README.md](./README.md) agar mencakup seluruh fitur terbaru (Neo-Brutalist UI, kategori & slot card, popup modal lebar, embed YouTube, custom Running Text `/admin/settings`, manajemen slot iklan `/admin/ads`, matriks RBAC 10 permission, dan 18 unit tests).
 - Menghapus menu `Portal Redaksi (Admin)` dari sidebar navigasi publik di `src/components/PublicHeader.tsx` agar sidebar fokus pada navigasi pembaca (akses admin tetap langsung melalui `/admin`).
 - Memperlebar popup Reader Modal berita di `src/components/PublicNewsFeed.tsx` dari `max-w-4xl` menjadi `max-w-6xl` (`max-h-[94vh]`) agar lebih lega saat membaca berita dan menonton video YouTube.
 - Memperbarui footer portal publik di `src/app/(public)/layout.tsx` menjadi footer editorial profesional 3 kolom (Brand & Edisi, Rubrik Berita, Partisipasi & Redaksi) dan menghapus label teknis arsitektur dari footer.
